@@ -206,6 +206,7 @@ from .sandbox_reset_event_data import SandboxResetEventData
 from .sandbox_reset_event_data_object import SandboxResetEventDataObject
 from .sandbox_response import SandboxResponse
 from .sandbox_response_envelope import SandboxResponseEnvelope
+from .secret_leak import SecretLeak
 from .secret_response import SecretResponse
 from .secret_response_envelope import SecretResponseEnvelope
 from .shared_with import SharedWith
@@ -489,6 +490,7 @@ __all__ = (
     "SandboxResetEventDataObject",
     "SandboxResponse",
     "SandboxResponseEnvelope",
+    "SecretLeak",
     "SecretResponse",
     "SecretResponseEnvelope",
     "SharedWith",

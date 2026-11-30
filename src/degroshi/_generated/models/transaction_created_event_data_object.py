@@ -154,6 +154,8 @@ class TransactionCreatedEventDataObject:
         read_only (bool | None | Unset): `read_only` marks a row nothing may edit, delete or record (a portfolio
             transfer).
         recurring_rule_id (None | str | Unset): The recurring rule whose occurrence this row settles; omitted when none.
+        refund_of_id (None | str | Unset): The purchase this refund gives back: linked by itself on an account pooled
+            with someone, or by hand; “My part” splits the refund as it split the purchase. Omitted when there's no link.
         service_period_from (datetime.date | None | Unset): `service_period_from` and `service_period_to` are the period
             a business operation pays for: the accrual P&L spreads it over these days.
         service_period_to (datetime.date | None | Unset):
@@ -243,6 +245,7 @@ class TransactionCreatedEventDataObject:
     reactions: None | ReactionsSummary | Unset = UNSET
     read_only: bool | None | Unset = UNSET
     recurring_rule_id: None | str | Unset = UNSET
+    refund_of_id: None | str | Unset = UNSET
     service_period_from: datetime.date | None | Unset = UNSET
     service_period_to: datetime.date | None | Unset = UNSET
     spent_by: None | str | Unset = UNSET
@@ -588,6 +591,12 @@ class TransactionCreatedEventDataObject:
         else:
             recurring_rule_id = self.recurring_rule_id
 
+        refund_of_id: None | str | Unset
+        if isinstance(self.refund_of_id, Unset):
+            refund_of_id = UNSET
+        else:
+            refund_of_id = self.refund_of_id
+
         service_period_from: None | str | Unset
         if isinstance(self.service_period_from, Unset):
             service_period_from = UNSET
@@ -795,6 +804,8 @@ class TransactionCreatedEventDataObject:
             field_dict["read_only"] = read_only
         if recurring_rule_id is not UNSET:
             field_dict["recurring_rule_id"] = recurring_rule_id
+        if refund_of_id is not UNSET:
+            field_dict["refund_of_id"] = refund_of_id
         if service_period_from is not UNSET:
             field_dict["service_period_from"] = service_period_from
         if service_period_to is not UNSET:
@@ -1339,6 +1350,15 @@ class TransactionCreatedEventDataObject:
 
         recurring_rule_id = _parse_recurring_rule_id(d.pop("recurring_rule_id", UNSET))
 
+        def _parse_refund_of_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        refund_of_id = _parse_refund_of_id(d.pop("refund_of_id", UNSET))
+
         def _parse_service_period_from(data: object) -> datetime.date | None | Unset:
             if data is None:
                 return data
@@ -1580,6 +1600,7 @@ class TransactionCreatedEventDataObject:
             reactions=reactions,
             read_only=read_only,
             recurring_rule_id=recurring_rule_id,
+            refund_of_id=refund_of_id,
             service_period_from=service_period_from,
             service_period_to=service_period_to,
             spent_by=spent_by,

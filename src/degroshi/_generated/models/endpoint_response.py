@@ -19,6 +19,7 @@ import datetime
 if TYPE_CHECKING:
     from ..models.delivery_summary import DeliverySummary
     from ..models.endpoint_health import EndpointHealth
+    from ..models.secret_leak import SecretLeak
 
 
 T = TypeVar("T", bound="EndpointResponse")
@@ -44,6 +45,8 @@ class EndpointResponse:
         last_success_at (datetime.datetime | None | Unset):
         old_secret_until (datetime.datetime | None | Unset): When the replaced secret stops signing; absent without an
             overlap.
+        secret_leak (None | SecretLeak | Unset): `secret_leak` says the signing secret was found in public code and
+            replaced; absent otherwise. The secret shown since is the new one: the receiver needs it.
         space_ids (list[str] | None | Unset):
     """
 
@@ -61,12 +64,14 @@ class EndpointResponse:
     last_delivery: DeliverySummary | None | Unset = UNSET
     last_success_at: datetime.datetime | None | Unset = UNSET
     old_secret_until: datetime.datetime | None | Unset = UNSET
+    secret_leak: None | SecretLeak | Unset = UNSET
     space_ids: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.delivery_summary import DeliverySummary  # noqa: PLC0415
         from ..models.endpoint_health import EndpointHealth  # noqa: PLC0415
+        from ..models.secret_leak import SecretLeak  # noqa: PLC0415
 
         api_version = self.api_version
 
@@ -133,6 +138,14 @@ class EndpointResponse:
         else:
             old_secret_until = self.old_secret_until
 
+        secret_leak: dict[str, Any] | None | Unset
+        if isinstance(self.secret_leak, Unset):
+            secret_leak = UNSET
+        elif isinstance(self.secret_leak, SecretLeak):
+            secret_leak = self.secret_leak.to_dict()
+        else:
+            secret_leak = self.secret_leak
+
         space_ids: list[str] | None | Unset
         if isinstance(self.space_ids, Unset):
             space_ids = UNSET
@@ -168,6 +181,8 @@ class EndpointResponse:
             field_dict["last_success_at"] = last_success_at
         if old_secret_until is not UNSET:
             field_dict["old_secret_until"] = old_secret_until
+        if secret_leak is not UNSET:
+            field_dict["secret_leak"] = secret_leak
         if space_ids is not UNSET:
             field_dict["space_ids"] = space_ids
 
@@ -177,6 +192,7 @@ class EndpointResponse:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.delivery_summary import DeliverySummary  # noqa: PLC0415
         from ..models.endpoint_health import EndpointHealth  # noqa: PLC0415
+        from ..models.secret_leak import SecretLeak  # noqa: PLC0415
 
         d = dict(src_dict)
         api_version = d.pop("api_version")
@@ -297,6 +313,23 @@ class EndpointResponse:
 
         old_secret_until = _parse_old_secret_until(d.pop("old_secret_until", UNSET))
 
+        def _parse_secret_leak(data: object) -> None | SecretLeak | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                secret_leak_type_0 = SecretLeak.from_dict(data)
+
+                return secret_leak_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | SecretLeak | Unset, data)
+
+        secret_leak = _parse_secret_leak(d.pop("secret_leak", UNSET))
+
         def _parse_space_ids(data: object) -> list[str] | None | Unset:
             if data is None:
                 return data
@@ -329,6 +362,7 @@ class EndpointResponse:
             last_delivery=last_delivery,
             last_success_at=last_success_at,
             old_secret_until=old_secret_until,
+            secret_leak=secret_leak,
             space_ids=space_ids,
         )
 
