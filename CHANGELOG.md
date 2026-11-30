@@ -3,7 +3,7 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
-## 1.0.0-beta.17 (2026-11-30)
+## 1.0.0b17 (2026-11-30)
 
 ### API
 
