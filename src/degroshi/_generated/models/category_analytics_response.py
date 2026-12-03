@@ -17,6 +17,7 @@ from typing import cast
 if TYPE_CHECKING:
     from ..models.analytics_currency_info import AnalyticsCurrencyInfo
     from ..models.category_analytics_item import CategoryAnalyticsItem
+    from ..models.category_side import CategorySide
     from ..models.date_range import DateRange
     from ..models.uncategorized_activity import UncategorizedActivity
 
@@ -33,6 +34,8 @@ class CategoryAnalyticsResponse:
         categories_income (Decimal): `categories_income` and `categories_expenses` are the categories' part of the totals
             (the totals less uncategorized): what the sunburst's share of all is a share of.
         currency_info (AnalyticsCurrencyInfo):
+        expense_side (CategorySide):
+        income_side (CategorySide):
         net (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         period (DateRange):
         total_expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -54,12 +57,22 @@ class CategoryAnalyticsResponse:
         pending_valuation (int | None | Unset): `pending_valuation` counts the business-space transactions of the period
             that have no UAH value yet (the NBU rate of their legal date is not published, or the valuation has not run):
             they are left out of the totals above until valued. Omitted when 0 and in personal spaces.
+        rest_expenses (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a JSON
+            number.
+        rest_income (None | Decimal | Unset): rest_income and rest_expenses, with top=N, are everything past the N largest
+            rows by income and by spending, where the spending without a category competes as one row (the month as a
+            waterfall: its N steps, then the rest), and rest_percentage_of_income / _expenses their share of total_income /
+            total_expenses. Absent without top.
+        rest_percentage_of_expenses (float | None | Unset):
+        rest_percentage_of_income (float | None | Unset):
     """
 
     categories_count: int
     categories_expenses: Decimal
     categories_income: Decimal
     currency_info: AnalyticsCurrencyInfo
+    expense_side: CategorySide
+    income_side: CategorySide
     net: Decimal
     period: DateRange
     total_expenses: Decimal
@@ -73,11 +86,16 @@ class CategoryAnalyticsResponse:
     others_percentage_of_categories_expenses: float | None | Unset = UNSET
     others_percentage_of_categories_income: float | None | Unset = UNSET
     pending_valuation: int | None | Unset = UNSET
+    rest_expenses: None | Decimal | Unset = UNSET
+    rest_income: None | Decimal | Unset = UNSET
+    rest_percentage_of_expenses: float | None | Unset = UNSET
+    rest_percentage_of_income: float | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.analytics_currency_info import AnalyticsCurrencyInfo  # noqa: PLC0415
         from ..models.category_analytics_item import CategoryAnalyticsItem  # noqa: PLC0415
+        from ..models.category_side import CategorySide  # noqa: PLC0415
         from ..models.date_range import DateRange  # noqa: PLC0415
         from ..models.uncategorized_activity import UncategorizedActivity  # noqa: PLC0415
 
@@ -88,6 +106,10 @@ class CategoryAnalyticsResponse:
         categories_income = decimal_out(self.categories_income)
 
         currency_info = self.currency_info.to_dict()
+
+        expense_side = self.expense_side.to_dict()
+
+        income_side = self.income_side.to_dict()
 
         net = decimal_out(self.net)
 
@@ -152,6 +174,30 @@ class CategoryAnalyticsResponse:
         else:
             pending_valuation = self.pending_valuation
 
+        rest_expenses: None | Decimal | Unset
+        if isinstance(self.rest_expenses, Unset):
+            rest_expenses = UNSET
+        else:
+            rest_expenses = decimal_out(self.rest_expenses)
+
+        rest_income: None | Decimal | Unset
+        if isinstance(self.rest_income, Unset):
+            rest_income = UNSET
+        else:
+            rest_income = decimal_out(self.rest_income)
+
+        rest_percentage_of_expenses: float | None | Unset
+        if isinstance(self.rest_percentage_of_expenses, Unset):
+            rest_percentage_of_expenses = UNSET
+        else:
+            rest_percentage_of_expenses = self.rest_percentage_of_expenses
+
+        rest_percentage_of_income: float | None | Unset
+        if isinstance(self.rest_percentage_of_income, Unset):
+            rest_percentage_of_income = UNSET
+        else:
+            rest_percentage_of_income = self.rest_percentage_of_income
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -160,6 +206,8 @@ class CategoryAnalyticsResponse:
                 "categories_expenses": categories_expenses,
                 "categories_income": categories_income,
                 "currencyInfo": currency_info,
+                "expense_side": expense_side,
+                "income_side": income_side,
                 "net": net,
                 "period": period,
                 "total_expenses": total_expenses,
@@ -182,6 +230,14 @@ class CategoryAnalyticsResponse:
             field_dict["others_percentage_of_categories_income"] = others_percentage_of_categories_income
         if pending_valuation is not UNSET:
             field_dict["pending_valuation"] = pending_valuation
+        if rest_expenses is not UNSET:
+            field_dict["rest_expenses"] = rest_expenses
+        if rest_income is not UNSET:
+            field_dict["rest_income"] = rest_income
+        if rest_percentage_of_expenses is not UNSET:
+            field_dict["rest_percentage_of_expenses"] = rest_percentage_of_expenses
+        if rest_percentage_of_income is not UNSET:
+            field_dict["rest_percentage_of_income"] = rest_percentage_of_income
 
         return field_dict
 
@@ -189,6 +245,7 @@ class CategoryAnalyticsResponse:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.analytics_currency_info import AnalyticsCurrencyInfo  # noqa: PLC0415
         from ..models.category_analytics_item import CategoryAnalyticsItem  # noqa: PLC0415
+        from ..models.category_side import CategorySide  # noqa: PLC0415
         from ..models.date_range import DateRange  # noqa: PLC0415
         from ..models.uncategorized_activity import UncategorizedActivity  # noqa: PLC0415
 
@@ -200,6 +257,10 @@ class CategoryAnalyticsResponse:
         categories_income = decimal_in(d.pop("categories_income"))
 
         currency_info = AnalyticsCurrencyInfo.from_dict(d.pop("currencyInfo"))
+
+        expense_side = CategorySide.from_dict(d.pop("expense_side"))
+
+        income_side = CategorySide.from_dict(d.pop("income_side"))
 
         net = decimal_in(d.pop("net"))
 
@@ -301,11 +362,49 @@ class CategoryAnalyticsResponse:
 
         pending_valuation = _parse_pending_valuation(d.pop("pending_valuation", UNSET))
 
+        def _parse_rest_expenses(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        rest_expenses = decimal_in(_parse_rest_expenses(d.pop("rest_expenses", UNSET)))
+
+        def _parse_rest_income(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        rest_income = decimal_in(_parse_rest_income(d.pop("rest_income", UNSET)))
+
+        def _parse_rest_percentage_of_expenses(data: object) -> float | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(float | None | Unset, data)
+
+        rest_percentage_of_expenses = _parse_rest_percentage_of_expenses(d.pop("rest_percentage_of_expenses", UNSET))
+
+        def _parse_rest_percentage_of_income(data: object) -> float | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(float | None | Unset, data)
+
+        rest_percentage_of_income = _parse_rest_percentage_of_income(d.pop("rest_percentage_of_income", UNSET))
+
         category_analytics_response = cls(
             categories_count=categories_count,
             categories_expenses=categories_expenses,
             categories_income=categories_income,
             currency_info=currency_info,
+            expense_side=expense_side,
+            income_side=income_side,
             net=net,
             period=period,
             total_expenses=total_expenses,
@@ -319,6 +418,10 @@ class CategoryAnalyticsResponse:
             others_percentage_of_categories_expenses=others_percentage_of_categories_expenses,
             others_percentage_of_categories_income=others_percentage_of_categories_income,
             pending_valuation=pending_valuation,
+            rest_expenses=rest_expenses,
+            rest_income=rest_income,
+            rest_percentage_of_expenses=rest_percentage_of_expenses,
+            rest_percentage_of_income=rest_percentage_of_income,
         )
 
         category_analytics_response.additional_properties = d

@@ -23,12 +23,14 @@ class CashFlowPoint:
         income (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         net (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         period (str):
+        savings_rate_percent (Decimal): Net of income in percent to one place, "0" without income.
     """
 
     expenses: Decimal
     income: Decimal
     net: Decimal
     period: str
+    savings_rate_percent: Decimal
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -40,6 +42,8 @@ class CashFlowPoint:
 
         period = self.period
 
+        savings_rate_percent = decimal_out(self.savings_rate_percent)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -48,6 +52,7 @@ class CashFlowPoint:
                 "income": income,
                 "net": net,
                 "period": period,
+                "savings_rate_percent": savings_rate_percent,
             }
         )
 
@@ -64,11 +69,14 @@ class CashFlowPoint:
 
         period = d.pop("period")
 
+        savings_rate_percent = decimal_in(d.pop("savings_rate_percent"))
+
         cash_flow_point = cls(
             expenses=expenses,
             income=income,
             net=net,
             period=period,
+            savings_rate_percent=savings_rate_percent,
         )
 
         cash_flow_point.additional_properties = d

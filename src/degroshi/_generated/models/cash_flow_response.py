@@ -31,6 +31,7 @@ class CashFlowResponse:
         currency_info (AnalyticsCurrencyInfo):
         total_expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         total_income (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        total_net (Decimal): Total_income less total_expenses.
         missing_rates (list[str] | None | Unset): `missing_rates` lists currencies whose amounts could not be converted
             into the response currency (no exchange rate available). Those amounts are excluded from the totals above;
             empty/omitted when everything converted.
@@ -45,6 +46,7 @@ class CashFlowResponse:
     currency_info: AnalyticsCurrencyInfo
     total_expenses: Decimal
     total_income: Decimal
+    total_net: Decimal
     missing_rates: list[str] | None | Unset = UNSET
     pending_valuation: int | None | Unset = UNSET
     points: list[CashFlowPoint] | None | Unset = UNSET
@@ -63,6 +65,8 @@ class CashFlowResponse:
         total_expenses = decimal_out(self.total_expenses)
 
         total_income = decimal_out(self.total_income)
+
+        total_net = decimal_out(self.total_net)
 
         missing_rates: list[str] | None | Unset
         if isinstance(self.missing_rates, Unset):
@@ -100,6 +104,7 @@ class CashFlowResponse:
                 "currencyInfo": currency_info,
                 "total_expenses": total_expenses,
                 "total_income": total_income,
+                "total_net": total_net,
             }
         )
         if missing_rates is not UNSET:
@@ -126,6 +131,8 @@ class CashFlowResponse:
         total_expenses = decimal_in(d.pop("total_expenses"))
 
         total_income = decimal_in(d.pop("total_income"))
+
+        total_net = decimal_in(d.pop("total_net"))
 
         def _parse_missing_rates(data: object) -> list[str] | None | Unset:
             if data is None:
@@ -181,6 +188,7 @@ class CashFlowResponse:
             currency_info=currency_info,
             total_expenses=total_expenses,
             total_income=total_income,
+            total_net=total_net,
             missing_rates=missing_rates,
             pending_valuation=pending_valuation,
             points=points,

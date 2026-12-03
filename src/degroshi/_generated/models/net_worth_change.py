@@ -26,8 +26,8 @@ class NetWorthChange:
         amount (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         previous_net_worth (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         since (datetime.datetime):
-        percent (None | Decimal | Unset): Percent of the previous capital's size, two places; absent when the previous
-            capital was zero.
+        percent (None | Decimal | Unset): Percent of the previous capital's size, one place as clients show it; absent when
+            the previous capital was zero.
     """
 
     amount: Decimal

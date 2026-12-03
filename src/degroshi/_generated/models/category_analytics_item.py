@@ -32,6 +32,10 @@ class CategoryAnalyticsItem:
         own_expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         own_income (Decimal): `own_income` and `own_expenses` are what is booked to the category itself, beside its children
             (with children rolled up: the category's figure less theirs; otherwise its figure).: the sunburst's own slice.
+        own_percentage_of_parent_expenses (float):
+        own_percentage_of_parent_income (float): `own_percentage_of_parent_income`/Expenses are the own part's share of
+            the category's figure (own_income of income, own_expenses of expenses): the own row under the category in a
+            drill-down; 100 for a category without children.
         percentage_of_categories_expenses (float):
         percentage_of_categories_income (float): `percentage_of_categories_income`/Expenses are the category's share of
             every category's figure (categories_income / categories_expenses: the period's total less the operations without
@@ -56,6 +60,8 @@ class CategoryAnalyticsItem:
     net: Decimal
     own_expenses: Decimal
     own_income: Decimal
+    own_percentage_of_parent_expenses: float
+    own_percentage_of_parent_income: float
     percentage_of_categories_expenses: float
     percentage_of_categories_income: float
     percentage_of_expenses: float
@@ -85,6 +91,10 @@ class CategoryAnalyticsItem:
         own_expenses = decimal_out(self.own_expenses)
 
         own_income = decimal_out(self.own_income)
+
+        own_percentage_of_parent_expenses = self.own_percentage_of_parent_expenses
+
+        own_percentage_of_parent_income = self.own_percentage_of_parent_income
 
         percentage_of_categories_expenses = self.percentage_of_categories_expenses
 
@@ -146,6 +156,8 @@ class CategoryAnalyticsItem:
                 "net": net,
                 "own_expenses": own_expenses,
                 "own_income": own_income,
+                "own_percentage_of_parent_expenses": own_percentage_of_parent_expenses,
+                "own_percentage_of_parent_income": own_percentage_of_parent_income,
                 "percentage_of_categories_expenses": percentage_of_categories_expenses,
                 "percentage_of_categories_income": percentage_of_categories_income,
                 "percentage_of_expenses": percentage_of_expenses,
@@ -185,6 +197,10 @@ class CategoryAnalyticsItem:
         own_expenses = decimal_in(d.pop("own_expenses"))
 
         own_income = decimal_in(d.pop("own_income"))
+
+        own_percentage_of_parent_expenses = d.pop("own_percentage_of_parent_expenses")
+
+        own_percentage_of_parent_income = d.pop("own_percentage_of_parent_income")
 
         percentage_of_categories_expenses = d.pop("percentage_of_categories_expenses")
 
@@ -265,6 +281,8 @@ class CategoryAnalyticsItem:
             net=net,
             own_expenses=own_expenses,
             own_income=own_income,
+            own_percentage_of_parent_expenses=own_percentage_of_parent_expenses,
+            own_percentage_of_parent_income=own_percentage_of_parent_income,
             percentage_of_categories_expenses=percentage_of_categories_expenses,
             percentage_of_categories_income=percentage_of_categories_income,
             percentage_of_expenses=percentage_of_expenses,

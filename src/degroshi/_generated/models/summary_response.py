@@ -31,6 +31,7 @@ class SummaryResponse:
         net_savings (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         period (DateRange):
         savings_rate (float):
+        savings_rate_percent (Decimal): Net_savings of total_income in percent to one place, "0" without income.
         total_expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         total_income (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         transaction_count (int):
@@ -47,6 +48,7 @@ class SummaryResponse:
     net_savings: Decimal
     period: DateRange
     savings_rate: float
+    savings_rate_percent: Decimal
     total_expenses: Decimal
     total_income: Decimal
     transaction_count: int
@@ -67,6 +69,8 @@ class SummaryResponse:
         period = self.period.to_dict()
 
         savings_rate = self.savings_rate
+
+        savings_rate_percent = decimal_out(self.savings_rate_percent)
 
         total_expenses = decimal_out(self.total_expenses)
 
@@ -105,6 +109,7 @@ class SummaryResponse:
                 "net_savings": net_savings,
                 "period": period,
                 "savings_rate": savings_rate,
+                "savings_rate_percent": savings_rate_percent,
                 "total_expenses": total_expenses,
                 "total_income": total_income,
                 "transaction_count": transaction_count,
@@ -133,6 +138,8 @@ class SummaryResponse:
         period = DateRange.from_dict(d.pop("period"))
 
         savings_rate = d.pop("savings_rate")
+
+        savings_rate_percent = decimal_in(d.pop("savings_rate_percent"))
 
         total_expenses = decimal_in(d.pop("total_expenses"))
 
@@ -188,6 +195,7 @@ class SummaryResponse:
             net_savings=net_savings,
             period=period,
             savings_rate=savings_rate,
+            savings_rate_percent=savings_rate_percent,
             total_expenses=total_expenses,
             total_income=total_income,
             transaction_count=transaction_count,

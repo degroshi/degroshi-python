@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from ..models.account_source import AccountSource
     from ..models.account_with_converted_balance_metadata_type_0 import AccountWithConvertedBalanceMetadataType0
     from ..models.accounts_currency_info import AccountsCurrencyInfo
+    from ..models.credit_usage import CreditUsage
     from ..models.grant_info import GrantInfo
     from ..models.shared_with import SharedWith
 
@@ -63,6 +64,8 @@ class AccountWithConvertedBalance:
         archived_at (datetime.datetime | None | Unset): When the account was archived: set when it closes, cleared when
             it reopens; absent while it is open. A closed account's "Closed" stamp shows this day (an instalment plan's own
             closed_at wins).
+        asset_share_percent (None | Decimal | Unset): The row's counted amount as a percent of total_assets, one place; sent
+            when the row has a rate and counts above zero.
         available_balance (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a
             JSON number.
         balance_version (int | None | Unset): The version of the account's balance.
@@ -78,6 +81,9 @@ class AccountWithConvertedBalance:
             converted_balance is then 0 and the account is not included in the totals.
         converted_share_amount (None | Decimal | Unset): The share_amount converted (the capital itself at the rate); the
             totals count it in place of converted_balance when it is set.
+        credit (CreditUsage | None | Unset): A credit card's or credit line's use of its limit, in the account's own
+            currency (a converted list converts current_balance and credit_limit, not this); set for credit_card and credit
+            with a limit above zero.
         credit_limit (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a JSON
             number.
         goal_amount (None | Decimal | Unset): A savings goal in the account's currency (above 0).
@@ -107,6 +113,8 @@ class AccountWithConvertedBalance:
             space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less
             the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals
             count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
+        share_percent (None | Decimal | Unset): Share_amount as a percent of current_balance, whole, rounded once; sent with
+            share_amount while the balance is above zero. Both are in the account's own currency.
         shared_with (list[SharedWith] | None | Unset): `shared_with` lists the people an account of this space is shared
             with.
         source (AccountSource | None | Unset): Set for an account a custom source pushes through the API; absent for
@@ -139,6 +147,7 @@ class AccountWithConvertedBalance:
     user_id: str
     annual_rate: None | Decimal | Unset = UNSET
     archived_at: datetime.datetime | None | Unset = UNSET
+    asset_share_percent: None | Decimal | Unset = UNSET
     available_balance: None | Decimal | Unset = UNSET
     balance_version: int | None | Unset = UNSET
     brand: AccountBrand | None | Unset = UNSET
@@ -148,6 +157,7 @@ class AccountWithConvertedBalance:
     connection: AccountConnection | None | Unset = UNSET
     conversion_unavailable: bool | None | Unset = UNSET
     converted_share_amount: None | Decimal | Unset = UNSET
+    credit: CreditUsage | None | Unset = UNSET
     credit_limit: None | Decimal | Unset = UNSET
     goal_amount: None | Decimal | Unset = UNSET
     goal_date: datetime.date | None | Unset = UNSET
@@ -165,6 +175,7 @@ class AccountWithConvertedBalance:
     overdraft_limit: None | Decimal | Unset = UNSET
     payment_due_day: int | None | Unset = UNSET
     share_amount: None | Decimal | Unset = UNSET
+    share_percent: None | Decimal | Unset = UNSET
     shared_with: list[SharedWith] | None | Unset = UNSET
     source: AccountSource | None | Unset = UNSET
     term_end_date: datetime.date | None | Unset = UNSET
@@ -178,6 +189,7 @@ class AccountWithConvertedBalance:
         from ..models.account_source import AccountSource  # noqa: PLC0415
         from ..models.account_with_converted_balance_metadata_type_0 import AccountWithConvertedBalanceMetadataType0  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
+        from ..models.credit_usage import CreditUsage  # noqa: PLC0415
         from ..models.grant_info import GrantInfo  # noqa: PLC0415
         from ..models.shared_with import SharedWith  # noqa: PLC0415
 
@@ -232,6 +244,12 @@ class AccountWithConvertedBalance:
             archived_at = self.archived_at.isoformat()
         else:
             archived_at = self.archived_at
+
+        asset_share_percent: None | Decimal | Unset
+        if isinstance(self.asset_share_percent, Unset):
+            asset_share_percent = UNSET
+        else:
+            asset_share_percent = decimal_out(self.asset_share_percent)
 
         available_balance: None | Decimal | Unset
         if isinstance(self.available_balance, Unset):
@@ -290,6 +308,14 @@ class AccountWithConvertedBalance:
             converted_share_amount = UNSET
         else:
             converted_share_amount = decimal_out(self.converted_share_amount)
+
+        credit: dict[str, Any] | None | Unset
+        if isinstance(self.credit, Unset):
+            credit = UNSET
+        elif isinstance(self.credit, CreditUsage):
+            credit = self.credit.to_dict()
+        else:
+            credit = self.credit
 
         credit_limit: None | Decimal | Unset
         if isinstance(self.credit_limit, Unset):
@@ -403,6 +429,12 @@ class AccountWithConvertedBalance:
         else:
             share_amount = decimal_out(self.share_amount)
 
+        share_percent: None | Decimal | Unset
+        if isinstance(self.share_percent, Unset):
+            share_percent = UNSET
+        else:
+            share_percent = decimal_out(self.share_percent)
+
         shared_with: list[dict[str, Any]] | None | Unset
         if isinstance(self.shared_with, Unset):
             shared_with = UNSET
@@ -472,6 +504,8 @@ class AccountWithConvertedBalance:
             field_dict["annual_rate"] = annual_rate
         if archived_at is not UNSET:
             field_dict["archived_at"] = archived_at
+        if asset_share_percent is not UNSET:
+            field_dict["asset_share_percent"] = asset_share_percent
         if available_balance is not UNSET:
             field_dict["available_balance"] = available_balance
         if balance_version is not UNSET:
@@ -490,6 +524,8 @@ class AccountWithConvertedBalance:
             field_dict["conversion_unavailable"] = conversion_unavailable
         if converted_share_amount is not UNSET:
             field_dict["converted_share_amount"] = converted_share_amount
+        if credit is not UNSET:
+            field_dict["credit"] = credit
         if credit_limit is not UNSET:
             field_dict["credit_limit"] = credit_limit
         if goal_amount is not UNSET:
@@ -524,6 +560,8 @@ class AccountWithConvertedBalance:
             field_dict["payment_due_day"] = payment_due_day
         if share_amount is not UNSET:
             field_dict["share_amount"] = share_amount
+        if share_percent is not UNSET:
+            field_dict["share_percent"] = share_percent
         if shared_with is not UNSET:
             field_dict["shared_with"] = shared_with
         if source is not UNSET:
@@ -544,6 +582,7 @@ class AccountWithConvertedBalance:
         from ..models.account_source import AccountSource  # noqa: PLC0415
         from ..models.account_with_converted_balance_metadata_type_0 import AccountWithConvertedBalanceMetadataType0  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
+        from ..models.credit_usage import CreditUsage  # noqa: PLC0415
         from ..models.grant_info import GrantInfo  # noqa: PLC0415
         from ..models.shared_with import SharedWith  # noqa: PLC0415
 
@@ -611,6 +650,15 @@ class AccountWithConvertedBalance:
             return cast(datetime.datetime | None | Unset, data)
 
         archived_at = _parse_archived_at(d.pop("archived_at", UNSET))
+
+        def _parse_asset_share_percent(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        asset_share_percent = decimal_in(_parse_asset_share_percent(d.pop("asset_share_percent", UNSET)))
 
         def _parse_available_balance(data: object) -> None | str | Unset:
             if data is None:
@@ -708,6 +756,23 @@ class AccountWithConvertedBalance:
             return cast(None | str | Unset, data)
 
         converted_share_amount = decimal_in(_parse_converted_share_amount(d.pop("converted_share_amount", UNSET)))
+
+        def _parse_credit(data: object) -> CreditUsage | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                credit_type_0 = CreditUsage.from_dict(data)
+
+                return credit_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CreditUsage | None | Unset, data)
+
+        credit = _parse_credit(d.pop("credit", UNSET))
 
         def _parse_credit_limit(data: object) -> None | str | Unset:
             if data is None:
@@ -902,6 +967,15 @@ class AccountWithConvertedBalance:
 
         share_amount = decimal_in(_parse_share_amount(d.pop("share_amount", UNSET)))
 
+        def _parse_share_percent(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        share_percent = decimal_in(_parse_share_percent(d.pop("share_percent", UNSET)))
+
         def _parse_shared_with(data: object) -> list[SharedWith] | None | Unset:
             if data is None:
                 return data
@@ -998,6 +1072,7 @@ class AccountWithConvertedBalance:
             user_id=user_id,
             annual_rate=annual_rate,
             archived_at=archived_at,
+            asset_share_percent=asset_share_percent,
             available_balance=available_balance,
             balance_version=balance_version,
             brand=brand,
@@ -1007,6 +1082,7 @@ class AccountWithConvertedBalance:
             connection=connection,
             conversion_unavailable=conversion_unavailable,
             converted_share_amount=converted_share_amount,
+            credit=credit,
             credit_limit=credit_limit,
             goal_amount=goal_amount,
             goal_date=goal_date,
@@ -1024,6 +1100,7 @@ class AccountWithConvertedBalance:
             overdraft_limit=overdraft_limit,
             payment_due_day=payment_due_day,
             share_amount=share_amount,
+            share_percent=share_percent,
             shared_with=shared_with,
             source=source,
             term_end_date=term_end_date,

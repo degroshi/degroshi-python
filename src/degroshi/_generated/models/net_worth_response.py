@@ -17,6 +17,7 @@ import datetime
 
 if TYPE_CHECKING:
     from ..models.account_with_converted_balance import AccountWithConvertedBalance
+    from ..models.accounts_board import AccountsBoard
     from ..models.accounts_currency_info import AccountsCurrencyInfo
     from ..models.net_worth_change import NetWorthChange
 
@@ -34,6 +35,7 @@ class NetWorthResponse:
         net_worth (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         total_assets (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         total_liabilities (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        board (AccountsBoard | None | Unset): The accounts page laid out with its totals, sent only with board=true.
         by_account (list[AccountWithConvertedBalance] | None | Unset):
         change_24h (NetWorthChange | None | Unset): Net_worth against 24 hours ago; absent when it can't be told (a rate
             of then or now is missing, or the history couldn't be read).
@@ -47,6 +49,7 @@ class NetWorthResponse:
     net_worth: Decimal
     total_assets: Decimal
     total_liabilities: Decimal
+    board: AccountsBoard | None | Unset = UNSET
     by_account: list[AccountWithConvertedBalance] | None | Unset = UNSET
     change_24h: NetWorthChange | None | Unset = UNSET
     missing_rates: list[str] | None | Unset = UNSET
@@ -54,6 +57,7 @@ class NetWorthResponse:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.account_with_converted_balance import AccountWithConvertedBalance  # noqa: PLC0415
+        from ..models.accounts_board import AccountsBoard  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
         from ..models.net_worth_change import NetWorthChange  # noqa: PLC0415
 
@@ -68,6 +72,14 @@ class NetWorthResponse:
         total_assets = decimal_out(self.total_assets)
 
         total_liabilities = decimal_out(self.total_liabilities)
+
+        board: dict[str, Any] | None | Unset
+        if isinstance(self.board, Unset):
+            board = UNSET
+        elif isinstance(self.board, AccountsBoard):
+            board = self.board.to_dict()
+        else:
+            board = self.board
 
         by_account: list[dict[str, Any]] | None | Unset
         if isinstance(self.by_account, Unset):
@@ -110,6 +122,8 @@ class NetWorthResponse:
                 "total_liabilities": total_liabilities,
             }
         )
+        if board is not UNSET:
+            field_dict["board"] = board
         if by_account is not UNSET:
             field_dict["by_account"] = by_account
         if change_24h is not UNSET:
@@ -122,6 +136,7 @@ class NetWorthResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.account_with_converted_balance import AccountWithConvertedBalance  # noqa: PLC0415
+        from ..models.accounts_board import AccountsBoard  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
         from ..models.net_worth_change import NetWorthChange  # noqa: PLC0415
 
@@ -137,6 +152,23 @@ class NetWorthResponse:
         total_assets = decimal_in(d.pop("total_assets"))
 
         total_liabilities = decimal_in(d.pop("total_liabilities"))
+
+        def _parse_board(data: object) -> AccountsBoard | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                board_type_0 = AccountsBoard.from_dict(data)
+
+                return board_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(AccountsBoard | None | Unset, data)
+
+        board = _parse_board(d.pop("board", UNSET))
 
         def _parse_by_account(data: object) -> list[AccountWithConvertedBalance] | None | Unset:
             if data is None:
@@ -201,6 +233,7 @@ class NetWorthResponse:
             net_worth=net_worth,
             total_assets=total_assets,
             total_liabilities=total_liabilities,
+            board=board,
             by_account=by_account,
             change_24h=change_24h,
             missing_rates=missing_rates,

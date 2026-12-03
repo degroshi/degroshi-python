@@ -14,6 +14,7 @@ from typing import cast
 if TYPE_CHECKING:
     from ..models.analytics_currency_info import AnalyticsCurrencyInfo
     from ..models.net_worth_point import NetWorthPoint
+    from ..models.net_worth_range_change import NetWorthRangeChange
 
 
 T = TypeVar("T", bound="NetWorthTimeSeriesResponse")
@@ -28,16 +29,20 @@ class NetWorthTimeSeriesResponse:
             into the response currency (no exchange rate available). Those amounts are excluded from the totals above;
             empty/omitted when everything converted.
         points (list[NetWorthPoint] | None | Unset):
+        range_change (NetWorthRangeChange | None | Unset): The last point against the first: the move over the range as
+            charted. Absent without points; a client then shows no change and never works one out from the points.
     """
 
     currency_info: AnalyticsCurrencyInfo
     missing_rates: list[str] | None | Unset = UNSET
     points: list[NetWorthPoint] | None | Unset = UNSET
+    range_change: NetWorthRangeChange | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.analytics_currency_info import AnalyticsCurrencyInfo  # noqa: PLC0415
         from ..models.net_worth_point import NetWorthPoint  # noqa: PLC0415
+        from ..models.net_worth_range_change import NetWorthRangeChange  # noqa: PLC0415
 
         currency_info = self.currency_info.to_dict()
 
@@ -62,6 +67,14 @@ class NetWorthTimeSeriesResponse:
         else:
             points = self.points
 
+        range_change: dict[str, Any] | None | Unset
+        if isinstance(self.range_change, Unset):
+            range_change = UNSET
+        elif isinstance(self.range_change, NetWorthRangeChange):
+            range_change = self.range_change.to_dict()
+        else:
+            range_change = self.range_change
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -73,6 +86,8 @@ class NetWorthTimeSeriesResponse:
             field_dict["missing_rates"] = missing_rates
         if points is not UNSET:
             field_dict["points"] = points
+        if range_change is not UNSET:
+            field_dict["range_change"] = range_change
 
         return field_dict
 
@@ -80,6 +95,7 @@ class NetWorthTimeSeriesResponse:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.analytics_currency_info import AnalyticsCurrencyInfo  # noqa: PLC0415
         from ..models.net_worth_point import NetWorthPoint  # noqa: PLC0415
+        from ..models.net_worth_range_change import NetWorthRangeChange  # noqa: PLC0415
 
         d = dict(src_dict)
         currency_info = AnalyticsCurrencyInfo.from_dict(d.pop("currencyInfo"))
@@ -123,10 +139,28 @@ class NetWorthTimeSeriesResponse:
 
         points = _parse_points(d.pop("points", UNSET))
 
+        def _parse_range_change(data: object) -> NetWorthRangeChange | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                range_change_type_0 = NetWorthRangeChange.from_dict(data)
+
+                return range_change_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(NetWorthRangeChange | None | Unset, data)
+
+        range_change = _parse_range_change(d.pop("range_change", UNSET))
+
         net_worth_time_series_response = cls(
             currency_info=currency_info,
             missing_rates=missing_rates,
             points=points,
+            range_change=range_change,
         )
 
         net_worth_time_series_response.additional_properties = d

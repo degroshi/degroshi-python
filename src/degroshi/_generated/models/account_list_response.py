@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from ..models.account_list_response_metadata_type_0 import AccountListResponseMetadataType0
     from ..models.account_source import AccountSource
     from ..models.accounts_currency_info import AccountsCurrencyInfo
+    from ..models.credit_usage import CreditUsage
     from ..models.grant_info import GrantInfo
     from ..models.shared_with import SharedWith
 
@@ -85,6 +86,9 @@ class AccountListResponse:
         color (None | str | Unset):
         connection (AccountConnection | None | Unset): Set for an account fed by a bank, wallet or exchange: its balance
             is read-only. Absent for a manual account.
+        credit (CreditUsage | None | Unset): A credit card's or credit line's use of its limit, in the account's own
+            currency (a converted list converts current_balance and credit_limit, not this); set for credit_card and credit
+            with a limit above zero.
         credit_limit (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a JSON
             number.
         goal_amount (None | Decimal | Unset): A savings goal in the account's currency (above 0).
@@ -114,6 +118,8 @@ class AccountListResponse:
             space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less
             the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals
             count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
+        share_percent (None | Decimal | Unset): Share_amount as a percent of current_balance, whole, rounded once; sent with
+            share_amount while the balance is above zero. Both are in the account's own currency.
         shared_with (list[SharedWith] | None | Unset): `shared_with` lists the people an account of this space is shared
             with.
         source (AccountSource | None | Unset): Set for an account a custom source pushes through the API; absent for
@@ -157,6 +163,7 @@ class AccountListResponse:
     changed_at: datetime.datetime | None | Unset = UNSET
     color: None | str | Unset = UNSET
     connection: AccountConnection | None | Unset = UNSET
+    credit: CreditUsage | None | Unset = UNSET
     credit_limit: None | Decimal | Unset = UNSET
     goal_amount: None | Decimal | Unset = UNSET
     goal_date: datetime.date | None | Unset = UNSET
@@ -174,6 +181,7 @@ class AccountListResponse:
     overdraft_limit: None | Decimal | Unset = UNSET
     payment_due_day: int | None | Unset = UNSET
     share_amount: None | Decimal | Unset = UNSET
+    share_percent: None | Decimal | Unset = UNSET
     shared_with: list[SharedWith] | None | Unset = UNSET
     source: AccountSource | None | Unset = UNSET
     term_end_date: datetime.date | None | Unset = UNSET
@@ -187,6 +195,7 @@ class AccountListResponse:
         from ..models.account_list_response_metadata_type_0 import AccountListResponseMetadataType0  # noqa: PLC0415
         from ..models.account_source import AccountSource  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
+        from ..models.credit_usage import CreditUsage  # noqa: PLC0415
         from ..models.grant_info import GrantInfo  # noqa: PLC0415
         from ..models.shared_with import SharedWith  # noqa: PLC0415
 
@@ -318,6 +327,14 @@ class AccountListResponse:
         else:
             connection = self.connection
 
+        credit: dict[str, Any] | None | Unset
+        if isinstance(self.credit, Unset):
+            credit = UNSET
+        elif isinstance(self.credit, CreditUsage):
+            credit = self.credit.to_dict()
+        else:
+            credit = self.credit
+
         credit_limit: None | Decimal | Unset
         if isinstance(self.credit_limit, Unset):
             credit_limit = UNSET
@@ -430,6 +447,12 @@ class AccountListResponse:
         else:
             share_amount = decimal_out(self.share_amount)
 
+        share_percent: None | Decimal | Unset
+        if isinstance(self.share_percent, Unset):
+            share_percent = UNSET
+        else:
+            share_percent = decimal_out(self.share_percent)
+
         shared_with: list[dict[str, Any]] | None | Unset
         if isinstance(self.shared_with, Unset):
             shared_with = UNSET
@@ -522,6 +545,8 @@ class AccountListResponse:
             field_dict["color"] = color
         if connection is not UNSET:
             field_dict["connection"] = connection
+        if credit is not UNSET:
+            field_dict["credit"] = credit
         if credit_limit is not UNSET:
             field_dict["credit_limit"] = credit_limit
         if goal_amount is not UNSET:
@@ -556,6 +581,8 @@ class AccountListResponse:
             field_dict["payment_due_day"] = payment_due_day
         if share_amount is not UNSET:
             field_dict["share_amount"] = share_amount
+        if share_percent is not UNSET:
+            field_dict["share_percent"] = share_percent
         if shared_with is not UNSET:
             field_dict["shared_with"] = shared_with
         if source is not UNSET:
@@ -576,6 +603,7 @@ class AccountListResponse:
         from ..models.account_list_response_metadata_type_0 import AccountListResponseMetadataType0  # noqa: PLC0415
         from ..models.account_source import AccountSource  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
+        from ..models.credit_usage import CreditUsage  # noqa: PLC0415
         from ..models.grant_info import GrantInfo  # noqa: PLC0415
         from ..models.shared_with import SharedWith  # noqa: PLC0415
 
@@ -774,6 +802,23 @@ class AccountListResponse:
 
         connection = _parse_connection(d.pop("connection", UNSET))
 
+        def _parse_credit(data: object) -> CreditUsage | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                credit_type_0 = CreditUsage.from_dict(data)
+
+                return credit_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CreditUsage | None | Unset, data)
+
+        credit = _parse_credit(d.pop("credit", UNSET))
+
         def _parse_credit_limit(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -967,6 +1012,15 @@ class AccountListResponse:
 
         share_amount = decimal_in(_parse_share_amount(d.pop("share_amount", UNSET)))
 
+        def _parse_share_percent(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        share_percent = decimal_in(_parse_share_percent(d.pop("share_percent", UNSET)))
+
         def _parse_shared_with(data: object) -> list[SharedWith] | None | Unset:
             if data is None:
                 return data
@@ -1074,6 +1128,7 @@ class AccountListResponse:
             changed_at=changed_at,
             color=color,
             connection=connection,
+            credit=credit,
             credit_limit=credit_limit,
             goal_amount=goal_amount,
             goal_date=goal_date,
@@ -1091,6 +1146,7 @@ class AccountListResponse:
             overdraft_limit=overdraft_limit,
             payment_due_day=payment_due_day,
             share_amount=share_amount,
+            share_percent=share_percent,
             shared_with=shared_with,
             source=source,
             term_end_date=term_end_date,

@@ -17,6 +17,7 @@ from typing import cast
 def _get_kwargs(
     *,
     base: str | Unset = UNSET,
+    board: bool | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -30,6 +31,8 @@ def _get_kwargs(
     params: dict[str, Any] = {}
 
     params["base"] = base
+
+    params["board"] = board
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -97,6 +100,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     base: str | Unset = UNSET,
+    board: bool | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> Response[ErrorResponse | NetWorthResponseEnvelope]:
@@ -107,6 +111,7 @@ def sync_detailed(
 
     Args:
         base (str | Unset):
+        board (bool | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -120,6 +125,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         base=base,
+        board=board,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     )
@@ -135,6 +141,7 @@ def sync(
     *,
     client: AuthenticatedClient,
     base: str | Unset = UNSET,
+    board: bool | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> ErrorResponse | NetWorthResponseEnvelope | None:
@@ -145,6 +152,7 @@ def sync(
 
     Args:
         base (str | Unset):
+        board (bool | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -159,6 +167,7 @@ def sync(
     return sync_detailed(
         client=client,
         base=base,
+        board=board,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     ).parsed
@@ -168,6 +177,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     base: str | Unset = UNSET,
+    board: bool | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> Response[ErrorResponse | NetWorthResponseEnvelope]:
@@ -178,6 +188,7 @@ async def asyncio_detailed(
 
     Args:
         base (str | Unset):
+        board (bool | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -191,6 +202,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         base=base,
+        board=board,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     )
@@ -204,6 +216,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     base: str | Unset = UNSET,
+    board: bool | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> ErrorResponse | NetWorthResponseEnvelope | None:
@@ -214,6 +227,7 @@ async def asyncio(
 
     Args:
         base (str | Unset):
+        board (bool | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -229,6 +243,7 @@ async def asyncio(
         await asyncio_detailed(
             client=client,
             base=base,
+            board=board,
             x_space_id=x_space_id,
             x_display_currency=x_display_currency,
         )

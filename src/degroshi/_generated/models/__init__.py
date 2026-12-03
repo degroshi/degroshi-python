@@ -18,6 +18,7 @@ from .account_source import AccountSource
 from .account_type import AccountType
 from .account_with_converted_balance import AccountWithConvertedBalance
 from .account_with_converted_balance_metadata_type_0 import AccountWithConvertedBalanceMetadataType0
+from .accounts_board import AccountsBoard
 from .accounts_currency_info import AccountsCurrencyInfo
 from .allocation_display import AllocationDisplay
 from .amount_change_response import AmountChangeResponse
@@ -30,6 +31,14 @@ from .balance_batch_response_envelope import BalanceBatchResponseEnvelope
 from .balance_item import BalanceItem
 from .balance_result import BalanceResult
 from .balance_result_status import BalanceResultStatus
+from .board_credit import BoardCredit
+from .board_credit_card import BoardCreditCard
+from .board_entry import BoardEntry
+from .board_entry_kind import BoardEntryKind
+from .board_folder import BoardFolder
+from .board_folder_section_key import BoardFolderSectionKey
+from .board_section import BoardSection
+from .board_section_key import BoardSectionKey
 from .brand_response import BrandResponse
 from .budget_allocation_response import BudgetAllocationResponse
 from .budget_display import BudgetDisplay
@@ -55,6 +64,7 @@ from .category_envelope import CategoryEnvelope
 from .category_list_envelope import CategoryListEnvelope
 from .category_review import CategoryReview
 from .category_review_source import CategoryReviewSource
+from .category_side import CategorySide
 from .category_spending_kind_type_0 import CategorySpendingKindType0
 from .category_summary import CategorySummary
 from .category_type import CategoryType
@@ -76,6 +86,7 @@ from .create_transaction_request_place_source import CreateTransactionRequestPla
 from .create_transaction_request_provider_data import CreateTransactionRequestProviderData
 from .created_endpoint_response import CreatedEndpointResponse
 from .created_endpoint_response_envelope import CreatedEndpointResponseEnvelope
+from .credit_usage import CreditUsage
 from .date_range import DateRange
 from .day_change_response import DayChangeResponse
 from .day_total import DayTotal
@@ -109,6 +120,7 @@ from .event_data_type_0 import EventDataType0
 from .event_envelope import EventEnvelope
 from .event_list_page import EventListPage
 from .event_list_page_envelope import EventListPageEnvelope
+from .folder_credit import FolderCredit
 from .frequency import Frequency
 from .get_analytics_cash_flow_share import GetAnalyticsCashFlowShare
 from .get_analytics_categories_share import GetAnalyticsCategoriesShare
@@ -155,6 +167,7 @@ from .my_space_response_list_envelope import MySpaceResponseListEnvelope
 from .my_space_response_role import MySpaceResponseRole
 from .net_worth_change import NetWorthChange
 from .net_worth_point import NetWorthPoint
+from .net_worth_range_change import NetWorthRangeChange
 from .net_worth_response import NetWorthResponse
 from .net_worth_response_envelope import NetWorthResponseEnvelope
 from .net_worth_time_series_response import NetWorthTimeSeriesResponse
@@ -298,6 +311,7 @@ __all__ = (
     "AccountResponse",
     "AccountResponseEnvelope",
     "AccountResponseMetadataType0",
+    "AccountsBoard",
     "AccountsCurrencyInfo",
     "AccountSource",
     "AccountType",
@@ -314,6 +328,14 @@ __all__ = (
     "BalanceItem",
     "BalanceResult",
     "BalanceResultStatus",
+    "BoardCredit",
+    "BoardCreditCard",
+    "BoardEntry",
+    "BoardEntryKind",
+    "BoardFolder",
+    "BoardFolderSectionKey",
+    "BoardSection",
+    "BoardSectionKey",
     "BrandResponse",
     "BudgetAllocationResponse",
     "BudgetDisplay",
@@ -339,6 +361,7 @@ __all__ = (
     "CategoryListEnvelope",
     "CategoryReview",
     "CategoryReviewSource",
+    "CategorySide",
     "CategorySpendingKindType0",
     "CategorySummary",
     "CategoryType",
@@ -360,6 +383,7 @@ __all__ = (
     "CreateTransactionRequestFxBasis",
     "CreateTransactionRequestPlaceSource",
     "CreateTransactionRequestProviderData",
+    "CreditUsage",
     "DateRange",
     "DayChangeResponse",
     "DayTotal",
@@ -393,6 +417,7 @@ __all__ = (
     "EventEnvelope",
     "EventListPage",
     "EventListPageEnvelope",
+    "FolderCredit",
     "Frequency",
     "GetAnalyticsCashFlowShare",
     "GetAnalyticsCategoriesShare",
@@ -439,6 +464,7 @@ __all__ = (
     "MySpaceResponseRole",
     "NetWorthChange",
     "NetWorthPoint",
+    "NetWorthRangeChange",
     "NetWorthResponse",
     "NetWorthResponseEnvelope",
     "NetWorthTimeSeriesResponse",
