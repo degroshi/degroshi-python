@@ -26,6 +26,7 @@ def _get_kwargs(
     account_ids: list[str] | Unset = UNSET,
     share: GetAnalyticsCategoriesShare | Unset = UNSET,
     aggregation_mode: str | Unset = UNSET,
+    top: int | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -61,6 +62,8 @@ def _get_kwargs(
     params["share"] = json_share
 
     params["aggregationMode"] = aggregation_mode
+
+    params["top"] = top
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -119,6 +122,7 @@ def sync_detailed(
     account_ids: list[str] | Unset = UNSET,
     share: GetAnalyticsCategoriesShare | Unset = UNSET,
     aggregation_mode: str | Unset = UNSET,
+    top: int | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> Response[CategoryAnalyticsResponseEnvelope | ErrorResponse]:
@@ -136,6 +140,7 @@ def sync_detailed(
         account_ids (list[str] | Unset):
         share (GetAnalyticsCategoriesShare | Unset):
         aggregation_mode (str | Unset):
+        top (int | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -155,6 +160,7 @@ def sync_detailed(
         account_ids=account_ids,
         share=share,
         aggregation_mode=aggregation_mode,
+        top=top,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     )
@@ -176,6 +182,7 @@ def sync(
     account_ids: list[str] | Unset = UNSET,
     share: GetAnalyticsCategoriesShare | Unset = UNSET,
     aggregation_mode: str | Unset = UNSET,
+    top: int | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> CategoryAnalyticsResponseEnvelope | ErrorResponse | None:
@@ -193,6 +200,7 @@ def sync(
         account_ids (list[str] | Unset):
         share (GetAnalyticsCategoriesShare | Unset):
         aggregation_mode (str | Unset):
+        top (int | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -213,6 +221,7 @@ def sync(
         account_ids=account_ids,
         share=share,
         aggregation_mode=aggregation_mode,
+        top=top,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     ).parsed
@@ -228,6 +237,7 @@ async def asyncio_detailed(
     account_ids: list[str] | Unset = UNSET,
     share: GetAnalyticsCategoriesShare | Unset = UNSET,
     aggregation_mode: str | Unset = UNSET,
+    top: int | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> Response[CategoryAnalyticsResponseEnvelope | ErrorResponse]:
@@ -245,6 +255,7 @@ async def asyncio_detailed(
         account_ids (list[str] | Unset):
         share (GetAnalyticsCategoriesShare | Unset):
         aggregation_mode (str | Unset):
+        top (int | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -264,6 +275,7 @@ async def asyncio_detailed(
         account_ids=account_ids,
         share=share,
         aggregation_mode=aggregation_mode,
+        top=top,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     )
@@ -283,6 +295,7 @@ async def asyncio(
     account_ids: list[str] | Unset = UNSET,
     share: GetAnalyticsCategoriesShare | Unset = UNSET,
     aggregation_mode: str | Unset = UNSET,
+    top: int | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> CategoryAnalyticsResponseEnvelope | ErrorResponse | None:
@@ -300,6 +313,7 @@ async def asyncio(
         account_ids (list[str] | Unset):
         share (GetAnalyticsCategoriesShare | Unset):
         aggregation_mode (str | Unset):
+        top (int | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -321,6 +335,7 @@ async def asyncio(
             account_ids=account_ids,
             share=share,
             aggregation_mode=aggregation_mode,
+            top=top,
             x_space_id=x_space_id,
             x_display_currency=x_display_currency,
         )

@@ -29,6 +29,9 @@ class CategoryAnalyticsResponse:
     """
     Attributes:
         categories_count (int):
+        categories_expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        categories_income (Decimal): `categories_income` and `categories_expenses` are the categories' part of the totals
+            (the totals less uncategorized): what the sunburst's share of all is a share of.
         currency_info (AnalyticsCurrencyInfo):
         net (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         period (DateRange):
@@ -40,12 +43,22 @@ class CategoryAnalyticsResponse:
         missing_rates (list[str] | None | Unset): `missing_rates` lists currencies whose amounts could not be converted
             into the response currency (no exchange rate available). Those amounts are excluded from the totals above;
             empty/omitted when everything converted.
+        others_expenses (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a JSON
+            number.
+        others_income (None | Decimal | Unset): others_income and others_expenses, with top=N, are the top-level categories
+            past the N largest by income and by spending (a breakdown's rest after its N slices), and
+            others_percentage_of_categories_income / _expenses their share of categories_income / categories_expenses.
+            Absent without top.
+        others_percentage_of_categories_expenses (float | None | Unset):
+        others_percentage_of_categories_income (float | None | Unset):
         pending_valuation (int | None | Unset): `pending_valuation` counts the business-space transactions of the period
             that have no UAH value yet (the NBU rate of their legal date is not published, or the valuation has not run):
             they are left out of the totals above until valued. Omitted when 0 and in personal spaces.
     """
 
     categories_count: int
+    categories_expenses: Decimal
+    categories_income: Decimal
     currency_info: AnalyticsCurrencyInfo
     net: Decimal
     period: DateRange
@@ -55,6 +68,10 @@ class CategoryAnalyticsResponse:
     uncategorized: UncategorizedActivity
     categories: list[CategoryAnalyticsItem] | None | Unset = UNSET
     missing_rates: list[str] | None | Unset = UNSET
+    others_expenses: None | Decimal | Unset = UNSET
+    others_income: None | Decimal | Unset = UNSET
+    others_percentage_of_categories_expenses: float | None | Unset = UNSET
+    others_percentage_of_categories_income: float | None | Unset = UNSET
     pending_valuation: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -65,6 +82,10 @@ class CategoryAnalyticsResponse:
         from ..models.uncategorized_activity import UncategorizedActivity  # noqa: PLC0415
 
         categories_count = self.categories_count
+
+        categories_expenses = decimal_out(self.categories_expenses)
+
+        categories_income = decimal_out(self.categories_income)
 
         currency_info = self.currency_info.to_dict()
 
@@ -101,6 +122,30 @@ class CategoryAnalyticsResponse:
         else:
             missing_rates = self.missing_rates
 
+        others_expenses: None | Decimal | Unset
+        if isinstance(self.others_expenses, Unset):
+            others_expenses = UNSET
+        else:
+            others_expenses = decimal_out(self.others_expenses)
+
+        others_income: None | Decimal | Unset
+        if isinstance(self.others_income, Unset):
+            others_income = UNSET
+        else:
+            others_income = decimal_out(self.others_income)
+
+        others_percentage_of_categories_expenses: float | None | Unset
+        if isinstance(self.others_percentage_of_categories_expenses, Unset):
+            others_percentage_of_categories_expenses = UNSET
+        else:
+            others_percentage_of_categories_expenses = self.others_percentage_of_categories_expenses
+
+        others_percentage_of_categories_income: float | None | Unset
+        if isinstance(self.others_percentage_of_categories_income, Unset):
+            others_percentage_of_categories_income = UNSET
+        else:
+            others_percentage_of_categories_income = self.others_percentage_of_categories_income
+
         pending_valuation: int | None | Unset
         if isinstance(self.pending_valuation, Unset):
             pending_valuation = UNSET
@@ -112,6 +157,8 @@ class CategoryAnalyticsResponse:
         field_dict.update(
             {
                 "categories_count": categories_count,
+                "categories_expenses": categories_expenses,
+                "categories_income": categories_income,
                 "currencyInfo": currency_info,
                 "net": net,
                 "period": period,
@@ -125,6 +172,14 @@ class CategoryAnalyticsResponse:
             field_dict["categories"] = categories
         if missing_rates is not UNSET:
             field_dict["missing_rates"] = missing_rates
+        if others_expenses is not UNSET:
+            field_dict["others_expenses"] = others_expenses
+        if others_income is not UNSET:
+            field_dict["others_income"] = others_income
+        if others_percentage_of_categories_expenses is not UNSET:
+            field_dict["others_percentage_of_categories_expenses"] = others_percentage_of_categories_expenses
+        if others_percentage_of_categories_income is not UNSET:
+            field_dict["others_percentage_of_categories_income"] = others_percentage_of_categories_income
         if pending_valuation is not UNSET:
             field_dict["pending_valuation"] = pending_valuation
 
@@ -139,6 +194,10 @@ class CategoryAnalyticsResponse:
 
         d = dict(src_dict)
         categories_count = d.pop("categories_count")
+
+        categories_expenses = decimal_in(d.pop("categories_expenses"))
+
+        categories_income = decimal_in(d.pop("categories_income"))
 
         currency_info = AnalyticsCurrencyInfo.from_dict(d.pop("currencyInfo"))
 
@@ -193,6 +252,46 @@ class CategoryAnalyticsResponse:
 
         missing_rates = _parse_missing_rates(d.pop("missing_rates", UNSET))
 
+        def _parse_others_expenses(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        others_expenses = decimal_in(_parse_others_expenses(d.pop("others_expenses", UNSET)))
+
+        def _parse_others_income(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        others_income = decimal_in(_parse_others_income(d.pop("others_income", UNSET)))
+
+        def _parse_others_percentage_of_categories_expenses(data: object) -> float | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(float | None | Unset, data)
+
+        others_percentage_of_categories_expenses = _parse_others_percentage_of_categories_expenses(
+            d.pop("others_percentage_of_categories_expenses", UNSET)
+        )
+
+        def _parse_others_percentage_of_categories_income(data: object) -> float | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(float | None | Unset, data)
+
+        others_percentage_of_categories_income = _parse_others_percentage_of_categories_income(
+            d.pop("others_percentage_of_categories_income", UNSET)
+        )
+
         def _parse_pending_valuation(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -204,6 +303,8 @@ class CategoryAnalyticsResponse:
 
         category_analytics_response = cls(
             categories_count=categories_count,
+            categories_expenses=categories_expenses,
+            categories_income=categories_income,
             currency_info=currency_info,
             net=net,
             period=period,
@@ -213,6 +314,10 @@ class CategoryAnalyticsResponse:
             uncategorized=uncategorized,
             categories=categories,
             missing_rates=missing_rates,
+            others_expenses=others_expenses,
+            others_income=others_income,
+            others_percentage_of_categories_expenses=others_percentage_of_categories_expenses,
+            others_percentage_of_categories_income=others_percentage_of_categories_income,
             pending_valuation=pending_valuation,
         )
 

@@ -29,8 +29,18 @@ class CategoryAnalyticsItem:
         expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         income (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         net (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        own_expenses (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        own_income (Decimal): `own_income` and `own_expenses` are what is booked to the category itself, beside its children
+            (with children rolled up: the category's figure less theirs; otherwise its figure).: the sunburst's own slice.
+        percentage_of_categories_expenses (float):
+        percentage_of_categories_income (float): `percentage_of_categories_income`/Expenses are the category's share of
+            every category's figure (categories_income / categories_expenses: the period's total less the operations without
+            a category), the sunburst's share of all.
         percentage_of_expenses (float):
         percentage_of_income (float):
+        percentage_of_parent_expenses (float):
+        percentage_of_parent_income (float): `percentage_of_parent_income`/Expenses are a subcategory's share of its
+            parent's figure (the sunburst's share of the parent); 0 for a top-level category.
         children (list[CategoryAnalyticsItem] | None | Unset):
         color (None | str | Unset):
         emoji (None | str | Unset):
@@ -44,8 +54,14 @@ class CategoryAnalyticsItem:
     expenses: Decimal
     income: Decimal
     net: Decimal
+    own_expenses: Decimal
+    own_income: Decimal
+    percentage_of_categories_expenses: float
+    percentage_of_categories_income: float
     percentage_of_expenses: float
     percentage_of_income: float
+    percentage_of_parent_expenses: float
+    percentage_of_parent_income: float
     children: list[CategoryAnalyticsItem] | None | Unset = UNSET
     color: None | str | Unset = UNSET
     emoji: None | str | Unset = UNSET
@@ -66,9 +82,21 @@ class CategoryAnalyticsItem:
 
         net = decimal_out(self.net)
 
+        own_expenses = decimal_out(self.own_expenses)
+
+        own_income = decimal_out(self.own_income)
+
+        percentage_of_categories_expenses = self.percentage_of_categories_expenses
+
+        percentage_of_categories_income = self.percentage_of_categories_income
+
         percentage_of_expenses = self.percentage_of_expenses
 
         percentage_of_income = self.percentage_of_income
+
+        percentage_of_parent_expenses = self.percentage_of_parent_expenses
+
+        percentage_of_parent_income = self.percentage_of_parent_income
 
         children: list[dict[str, Any]] | None | Unset
         if isinstance(self.children, Unset):
@@ -116,8 +144,14 @@ class CategoryAnalyticsItem:
                 "expenses": expenses,
                 "income": income,
                 "net": net,
+                "own_expenses": own_expenses,
+                "own_income": own_income,
+                "percentage_of_categories_expenses": percentage_of_categories_expenses,
+                "percentage_of_categories_income": percentage_of_categories_income,
                 "percentage_of_expenses": percentage_of_expenses,
                 "percentage_of_income": percentage_of_income,
+                "percentage_of_parent_expenses": percentage_of_parent_expenses,
+                "percentage_of_parent_income": percentage_of_parent_income,
             }
         )
         if children is not UNSET:
@@ -148,9 +182,21 @@ class CategoryAnalyticsItem:
 
         net = decimal_in(d.pop("net"))
 
+        own_expenses = decimal_in(d.pop("own_expenses"))
+
+        own_income = decimal_in(d.pop("own_income"))
+
+        percentage_of_categories_expenses = d.pop("percentage_of_categories_expenses")
+
+        percentage_of_categories_income = d.pop("percentage_of_categories_income")
+
         percentage_of_expenses = d.pop("percentage_of_expenses")
 
         percentage_of_income = d.pop("percentage_of_income")
+
+        percentage_of_parent_expenses = d.pop("percentage_of_parent_expenses")
+
+        percentage_of_parent_income = d.pop("percentage_of_parent_income")
 
         def _parse_children(data: object) -> list[CategoryAnalyticsItem] | None | Unset:
             if data is None:
@@ -217,8 +263,14 @@ class CategoryAnalyticsItem:
             expenses=expenses,
             income=income,
             net=net,
+            own_expenses=own_expenses,
+            own_income=own_income,
+            percentage_of_categories_expenses=percentage_of_categories_expenses,
+            percentage_of_categories_income=percentage_of_categories_income,
             percentage_of_expenses=percentage_of_expenses,
             percentage_of_income=percentage_of_income,
+            percentage_of_parent_expenses=percentage_of_parent_expenses,
+            percentage_of_parent_income=percentage_of_parent_income,
             children=children,
             color=color,
             emoji=emoji,
