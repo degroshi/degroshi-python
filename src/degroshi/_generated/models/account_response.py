@@ -78,8 +78,13 @@ class AccountResponse:
             with a limit above zero.
         credit_limit (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a JSON
             number.
+        debt (None | Decimal | Unset): A credit card's or credit line's debt in current_balance's currency, rounded once:
+            the negative balance as a positive amount, 0 with own funds (the account view's grace period stat; credit.debt
+            is the same in the account's own currency); set for credit_card and credit.
         goal_amount (None | Decimal | Unset): A savings goal in the account's currency (above 0).
         goal_date (datetime.date | None | Unset): The day the goal should be reached by.
+        goal_left (None | Decimal | Unset): What a savings account still misses to goal_amount, 0 once reached, in
+            current_balance's currency; sent with goal_amount.
         grace_period_days (int | None | Unset): The longest interest-free period the bank states (1–200). Descriptive:
             the due day sets the date.
         gradient_direction (int | None | Unset):
@@ -93,14 +98,25 @@ class AccountResponse:
         keeps_share_history (bool | None | Unset): The account is the archived copy of the caller's part of a shared
             account whose access ended. It stays archived: it is never reopened (422), only deleted for good.
         metadata (AccountResponseMetadataType0 | None | Unset):
+        minimum_due (None | Decimal | Unset): A credit card's or credit line's minimum payment: minimum_payment_percent of
+            the debt (the negative current_balance), at least minimum_payment_amount and at most the debt, in
+            current_balance's currency; absent without either term or without a debt.
         minimum_payment_amount (None | Decimal | Unset): The least the minimum payment can be, in the account's currency.
             The minimum due is the larger of the percent of the debt and this, at most the debt.
         minimum_payment_percent (None | Decimal | Unset): A credit card's or line's minimum payment in percent of the debt
             (0–100, at most 2 decimals): «5%».
+        monthly_pace (None | Decimal | Unset): What to put aside a month to reach goal_amount by goal_date: goal_left over
+            the months to that date, the current month counting as one (in the requester's zone), in current_balance's
+            currency; absent without a goal date, once reached, or after the date.
+        months_left (int | None | Unset): The whole months from today (in the requester's zone) to term_end_date, a
+            month ending on the same day of the month (12 Mar to 11 Apr is 0, to 12 Apr is 1), 0 once the date is reached or
+            past; sent with term_end_date.
         overdraft_limit (None | Decimal | Unset): Decimal number encoded as a string (for example "1234.5600"); never a JSON
             number.
         payment_due_day (int | None | Unset): The day of the month by which the minimum payment is due and the grace
             period ends (1–31; in a shorter month, its last day).
+        progress_percent (None | Decimal | Unset): A savings account's progress toward goal_amount: the whole percent of it
+            saved, rounded down and at most 100; sent with goal_amount. A balance below zero counts as nothing saved.
         share_amount (None | Decimal | Unset): Account sharing, “My part”: the part of current_balance that counts in this
             space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less
             the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals
@@ -146,8 +162,10 @@ class AccountResponse:
     connection: AccountConnection | None | Unset = UNSET
     credit: CreditUsage | None | Unset = UNSET
     credit_limit: None | Decimal | Unset = UNSET
+    debt: None | Decimal | Unset = UNSET
     goal_amount: None | Decimal | Unset = UNSET
     goal_date: datetime.date | None | Unset = UNSET
+    goal_left: None | Decimal | Unset = UNSET
     grace_period_days: int | None | Unset = UNSET
     gradient_direction: int | None | Unset = UNSET
     gradient_type: GradientType | None | Unset = UNSET
@@ -157,10 +175,14 @@ class AccountResponse:
     interest_payout: InterestPayout | None | Unset = UNSET
     keeps_share_history: bool | None | Unset = UNSET
     metadata: AccountResponseMetadataType0 | None | Unset = UNSET
+    minimum_due: None | Decimal | Unset = UNSET
     minimum_payment_amount: None | Decimal | Unset = UNSET
     minimum_payment_percent: None | Decimal | Unset = UNSET
+    monthly_pace: None | Decimal | Unset = UNSET
+    months_left: int | None | Unset = UNSET
     overdraft_limit: None | Decimal | Unset = UNSET
     payment_due_day: int | None | Unset = UNSET
+    progress_percent: None | Decimal | Unset = UNSET
     share_amount: None | Decimal | Unset = UNSET
     share_percent: None | Decimal | Unset = UNSET
     shared_with: list[SharedWith] | None | Unset = UNSET
@@ -288,6 +310,12 @@ class AccountResponse:
         else:
             credit_limit = decimal_out(self.credit_limit)
 
+        debt: None | Decimal | Unset
+        if isinstance(self.debt, Unset):
+            debt = UNSET
+        else:
+            debt = decimal_out(self.debt)
+
         goal_amount: None | Decimal | Unset
         if isinstance(self.goal_amount, Unset):
             goal_amount = UNSET
@@ -301,6 +329,12 @@ class AccountResponse:
             goal_date = self.goal_date.isoformat()
         else:
             goal_date = self.goal_date
+
+        goal_left: None | Decimal | Unset
+        if isinstance(self.goal_left, Unset):
+            goal_left = UNSET
+        else:
+            goal_left = decimal_out(self.goal_left)
 
         grace_period_days: int | None | Unset
         if isinstance(self.grace_period_days, Unset):
@@ -364,6 +398,12 @@ class AccountResponse:
         else:
             metadata = self.metadata
 
+        minimum_due: None | Decimal | Unset
+        if isinstance(self.minimum_due, Unset):
+            minimum_due = UNSET
+        else:
+            minimum_due = decimal_out(self.minimum_due)
+
         minimum_payment_amount: None | Decimal | Unset
         if isinstance(self.minimum_payment_amount, Unset):
             minimum_payment_amount = UNSET
@@ -376,6 +416,18 @@ class AccountResponse:
         else:
             minimum_payment_percent = decimal_out(self.minimum_payment_percent)
 
+        monthly_pace: None | Decimal | Unset
+        if isinstance(self.monthly_pace, Unset):
+            monthly_pace = UNSET
+        else:
+            monthly_pace = decimal_out(self.monthly_pace)
+
+        months_left: int | None | Unset
+        if isinstance(self.months_left, Unset):
+            months_left = UNSET
+        else:
+            months_left = self.months_left
+
         overdraft_limit: None | Decimal | Unset
         if isinstance(self.overdraft_limit, Unset):
             overdraft_limit = UNSET
@@ -387,6 +439,12 @@ class AccountResponse:
             payment_due_day = UNSET
         else:
             payment_due_day = self.payment_due_day
+
+        progress_percent: None | Decimal | Unset
+        if isinstance(self.progress_percent, Unset):
+            progress_percent = UNSET
+        else:
+            progress_percent = decimal_out(self.progress_percent)
 
         share_amount: None | Decimal | Unset
         if isinstance(self.share_amount, Unset):
@@ -485,10 +543,14 @@ class AccountResponse:
             field_dict["credit"] = credit
         if credit_limit is not UNSET:
             field_dict["credit_limit"] = credit_limit
+        if debt is not UNSET:
+            field_dict["debt"] = debt
         if goal_amount is not UNSET:
             field_dict["goal_amount"] = goal_amount
         if goal_date is not UNSET:
             field_dict["goal_date"] = goal_date
+        if goal_left is not UNSET:
+            field_dict["goal_left"] = goal_left
         if grace_period_days is not UNSET:
             field_dict["grace_period_days"] = grace_period_days
         if gradient_direction is not UNSET:
@@ -507,14 +569,22 @@ class AccountResponse:
             field_dict["keeps_share_history"] = keeps_share_history
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
+        if minimum_due is not UNSET:
+            field_dict["minimum_due"] = minimum_due
         if minimum_payment_amount is not UNSET:
             field_dict["minimum_payment_amount"] = minimum_payment_amount
         if minimum_payment_percent is not UNSET:
             field_dict["minimum_payment_percent"] = minimum_payment_percent
+        if monthly_pace is not UNSET:
+            field_dict["monthly_pace"] = monthly_pace
+        if months_left is not UNSET:
+            field_dict["months_left"] = months_left
         if overdraft_limit is not UNSET:
             field_dict["overdraft_limit"] = overdraft_limit
         if payment_due_day is not UNSET:
             field_dict["payment_due_day"] = payment_due_day
+        if progress_percent is not UNSET:
+            field_dict["progress_percent"] = progress_percent
         if share_amount is not UNSET:
             field_dict["share_amount"] = share_amount
         if share_percent is not UNSET:
@@ -709,6 +779,15 @@ class AccountResponse:
 
         credit_limit = decimal_in(_parse_credit_limit(d.pop("credit_limit", UNSET)))
 
+        def _parse_debt(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        debt = decimal_in(_parse_debt(d.pop("debt", UNSET)))
+
         def _parse_goal_amount(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -734,6 +813,15 @@ class AccountResponse:
             return cast(datetime.date | None | Unset, data)
 
         goal_date = _parse_goal_date(d.pop("goal_date", UNSET))
+
+        def _parse_goal_left(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        goal_left = decimal_in(_parse_goal_left(d.pop("goal_left", UNSET)))
 
         def _parse_grace_period_days(data: object) -> int | None | Unset:
             if data is None:
@@ -848,6 +936,15 @@ class AccountResponse:
 
         metadata = _parse_metadata(d.pop("metadata", UNSET))
 
+        def _parse_minimum_due(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        minimum_due = decimal_in(_parse_minimum_due(d.pop("minimum_due", UNSET)))
+
         def _parse_minimum_payment_amount(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -866,6 +963,24 @@ class AccountResponse:
 
         minimum_payment_percent = decimal_in(_parse_minimum_payment_percent(d.pop("minimum_payment_percent", UNSET)))
 
+        def _parse_monthly_pace(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        monthly_pace = decimal_in(_parse_monthly_pace(d.pop("monthly_pace", UNSET)))
+
+        def _parse_months_left(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        months_left = _parse_months_left(d.pop("months_left", UNSET))
+
         def _parse_overdraft_limit(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -883,6 +998,15 @@ class AccountResponse:
             return cast(int | None | Unset, data)
 
         payment_due_day = _parse_payment_due_day(d.pop("payment_due_day", UNSET))
+
+        def _parse_progress_percent(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        progress_percent = decimal_in(_parse_progress_percent(d.pop("progress_percent", UNSET)))
 
         def _parse_share_amount(data: object) -> None | str | Unset:
             if data is None:
@@ -1005,8 +1129,10 @@ class AccountResponse:
             connection=connection,
             credit=credit,
             credit_limit=credit_limit,
+            debt=debt,
             goal_amount=goal_amount,
             goal_date=goal_date,
+            goal_left=goal_left,
             grace_period_days=grace_period_days,
             gradient_direction=gradient_direction,
             gradient_type=gradient_type,
@@ -1016,10 +1142,14 @@ class AccountResponse:
             interest_payout=interest_payout,
             keeps_share_history=keeps_share_history,
             metadata=metadata,
+            minimum_due=minimum_due,
             minimum_payment_amount=minimum_payment_amount,
             minimum_payment_percent=minimum_payment_percent,
+            monthly_pace=monthly_pace,
+            months_left=months_left,
             overdraft_limit=overdraft_limit,
             payment_due_day=payment_due_day,
+            progress_percent=progress_percent,
             share_amount=share_amount,
             share_percent=share_percent,
             shared_with=shared_with,

@@ -31,6 +31,9 @@ from .balance_batch_response_envelope import BalanceBatchResponseEnvelope
 from .balance_item import BalanceItem
 from .balance_result import BalanceResult
 from .balance_result_status import BalanceResultStatus
+from .board_asset_other import BoardAssetOther
+from .board_asset_part import BoardAssetPart
+from .board_assets import BoardAssets
 from .board_credit import BoardCredit
 from .board_credit_card import BoardCreditCard
 from .board_entry import BoardEntry
@@ -328,6 +331,9 @@ __all__ = (
     "BalanceItem",
     "BalanceResult",
     "BalanceResultStatus",
+    "BoardAssetOther",
+    "BoardAssetPart",
+    "BoardAssets",
     "BoardCredit",
     "BoardCreditCard",
     "BoardEntry",

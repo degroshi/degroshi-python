@@ -29,6 +29,8 @@ T = TypeVar("T", bound="NetWorthResponse")
 class NetWorthResponse:
     """
     Attributes:
+        account_count (int): How many accounts net worth counts (by_account's rows): the open ones in net worth,
+            whatever their balance, a shared one with the person's part.
         base_currency (str):
         calculated_at (datetime.datetime):
         currency_info (AccountsCurrencyInfo):
@@ -43,6 +45,7 @@ class NetWorthResponse:
             base_currency; those accounts are excluded from the totals.
     """
 
+    account_count: int
     base_currency: str
     calculated_at: datetime.datetime
     currency_info: AccountsCurrencyInfo
@@ -60,6 +63,8 @@ class NetWorthResponse:
         from ..models.accounts_board import AccountsBoard  # noqa: PLC0415
         from ..models.accounts_currency_info import AccountsCurrencyInfo  # noqa: PLC0415
         from ..models.net_worth_change import NetWorthChange  # noqa: PLC0415
+
+        account_count = self.account_count
 
         base_currency = self.base_currency
 
@@ -114,6 +119,7 @@ class NetWorthResponse:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "account_count": account_count,
                 "base_currency": base_currency,
                 "calculated_at": calculated_at,
                 "currency_info": currency_info,
@@ -141,6 +147,8 @@ class NetWorthResponse:
         from ..models.net_worth_change import NetWorthChange  # noqa: PLC0415
 
         d = dict(src_dict)
+        account_count = d.pop("account_count")
+
         base_currency = d.pop("base_currency")
 
         calculated_at = datetime.datetime.fromisoformat(d.pop("calculated_at"))
@@ -227,6 +235,7 @@ class NetWorthResponse:
         missing_rates = _parse_missing_rates(d.pop("missing_rates", UNSET))
 
         net_worth_response = cls(
+            account_count=account_count,
             base_currency=base_currency,
             calculated_at=calculated_at,
             currency_info=currency_info,

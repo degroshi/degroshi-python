@@ -12,6 +12,7 @@ from ..types import UNSET, Unset
 from typing import cast
 
 if TYPE_CHECKING:
+    from ..models.board_assets import BoardAssets
     from ..models.board_credit import BoardCredit
     from ..models.board_folder import BoardFolder
     from ..models.board_section import BoardSection
@@ -24,20 +25,25 @@ T = TypeVar("T", bound="AccountsBoard")
 class AccountsBoard:
     """
     Attributes:
+        assets (BoardAssets):
         credit (BoardCredit):
         folders (list[BoardFolder] | None | Unset):
         sections (list[BoardSection] | None | Unset):
     """
 
+    assets: BoardAssets
     credit: BoardCredit
     folders: list[BoardFolder] | None | Unset = UNSET
     sections: list[BoardSection] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.board_assets import BoardAssets  # noqa: PLC0415
         from ..models.board_credit import BoardCredit  # noqa: PLC0415
         from ..models.board_folder import BoardFolder  # noqa: PLC0415
         from ..models.board_section import BoardSection  # noqa: PLC0415
+
+        assets = self.assets.to_dict()
 
         credit = self.credit.to_dict()
 
@@ -69,6 +75,7 @@ class AccountsBoard:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "assets": assets,
                 "credit": credit,
             }
         )
@@ -81,11 +88,14 @@ class AccountsBoard:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.board_assets import BoardAssets  # noqa: PLC0415
         from ..models.board_credit import BoardCredit  # noqa: PLC0415
         from ..models.board_folder import BoardFolder  # noqa: PLC0415
         from ..models.board_section import BoardSection  # noqa: PLC0415
 
         d = dict(src_dict)
+        assets = BoardAssets.from_dict(d.pop("assets"))
+
         credit = BoardCredit.from_dict(d.pop("credit"))
 
         def _parse_folders(data: object) -> list[BoardFolder] | None | Unset:
@@ -133,6 +143,7 @@ class AccountsBoard:
         sections = _parse_sections(d.pop("sections", UNSET))
 
         accounts_board = cls(
+            assets=assets,
             credit=credit,
             folders=folders,
             sections=sections,
