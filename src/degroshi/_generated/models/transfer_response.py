@@ -32,6 +32,7 @@ class TransferResponse:
         id (str): ID is the pair's key: its outgoing activity, else (that one hidden from the caller) the incoming one.
         occurred_at (datetime.datetime):
         quantity (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        quantity_decimals (int): The most fraction digits quantity shows, trailing zeros trimmed.
         to_hidden (bool):
         chain (None | str | Unset):
         display (None | TransferDisplay | Unset): Value in the display currency the device sent (X-Display-Currency),
@@ -59,6 +60,7 @@ class TransferResponse:
     id: str
     occurred_at: datetime.datetime
     quantity: Decimal
+    quantity_decimals: int
     to_hidden: bool
     chain: None | str | Unset = UNSET
     display: None | TransferDisplay | Unset = UNSET
@@ -88,6 +90,8 @@ class TransferResponse:
         occurred_at = self.occurred_at.isoformat()
 
         quantity = decimal_out(self.quantity)
+
+        quantity_decimals = self.quantity_decimals
 
         to_hidden = self.to_hidden
 
@@ -175,6 +179,7 @@ class TransferResponse:
                 "id": id,
                 "occurred_at": occurred_at,
                 "quantity": quantity,
+                "quantity_decimals": quantity_decimals,
                 "to_hidden": to_hidden,
             }
         )
@@ -221,6 +226,8 @@ class TransferResponse:
         occurred_at = datetime.datetime.fromisoformat(d.pop("occurred_at"))
 
         quantity = decimal_in(d.pop("quantity"))
+
+        quantity_decimals = d.pop("quantity_decimals")
 
         to_hidden = d.pop("to_hidden")
 
@@ -347,6 +354,7 @@ class TransferResponse:
             id=id,
             occurred_at=occurred_at,
             quantity=quantity,
+            quantity_decimals=quantity_decimals,
             to_hidden=to_hidden,
             chain=chain,
             display=display,

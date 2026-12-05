@@ -26,6 +26,8 @@ class LinkedActivityLeg:
     Attributes:
         direction (LinkedActivityLegDirection): Direction: in, out, or self (a position of a derivative trade).
         quantity (Decimal): The amount of the asset that moved, always positive.
+        quantity_decimals (int): The most fraction digits quantity shows, trailing zeros trimmed: the asset's own
+            decimals when the source gave them, else the exact value's.
         symbol (str):
         chain (None | str | Unset):
         currency (None | str | Unset):
@@ -36,6 +38,7 @@ class LinkedActivityLeg:
 
     direction: LinkedActivityLegDirection
     quantity: Decimal
+    quantity_decimals: int
     symbol: str
     chain: None | str | Unset = UNSET
     currency: None | str | Unset = UNSET
@@ -48,6 +51,8 @@ class LinkedActivityLeg:
         direction: str = self.direction
 
         quantity = decimal_out(self.quantity)
+
+        quantity_decimals = self.quantity_decimals
 
         symbol = self.symbol
 
@@ -87,6 +92,7 @@ class LinkedActivityLeg:
             {
                 "direction": direction,
                 "quantity": quantity,
+                "quantity_decimals": quantity_decimals,
                 "symbol": symbol,
             }
         )
@@ -109,6 +115,8 @@ class LinkedActivityLeg:
         direction = check_linked_activity_leg_direction(d.pop("direction"))
 
         quantity = decimal_in(d.pop("quantity"))
+
+        quantity_decimals = d.pop("quantity_decimals")
 
         symbol = d.pop("symbol")
 
@@ -160,6 +168,7 @@ class LinkedActivityLeg:
         linked_activity_leg = cls(
             direction=direction,
             quantity=quantity,
+            quantity_decimals=quantity_decimals,
             symbol=symbol,
             chain=chain,
             currency=currency,
