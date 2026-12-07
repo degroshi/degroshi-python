@@ -20,6 +20,7 @@ def _get_kwargs(
     from_: datetime.date | Unset = UNSET,
     to: datetime.date | Unset = UNSET,
     with_past: bool | Unset = UNSET,
+    currency: str | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -43,6 +44,8 @@ def _get_kwargs(
     params["to"] = json_to
 
     params["with_past"] = with_past
+
+    params["currency"] = currency
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -112,6 +115,7 @@ def sync_detailed(
     from_: datetime.date | Unset = UNSET,
     to: datetime.date | Unset = UNSET,
     with_past: bool | Unset = UNSET,
+    currency: str | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> Response[ErrorResponse | OccurrencesResponseEnvelope]:
@@ -125,6 +129,7 @@ def sync_detailed(
         from_ (datetime.date | Unset):
         to (datetime.date | Unset):
         with_past (bool | Unset):
+        currency (str | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -140,6 +145,7 @@ def sync_detailed(
         from_=from_,
         to=to,
         with_past=with_past,
+        currency=currency,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     )
@@ -157,6 +163,7 @@ def sync(
     from_: datetime.date | Unset = UNSET,
     to: datetime.date | Unset = UNSET,
     with_past: bool | Unset = UNSET,
+    currency: str | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> ErrorResponse | OccurrencesResponseEnvelope | None:
@@ -170,6 +177,7 @@ def sync(
         from_ (datetime.date | Unset):
         to (datetime.date | Unset):
         with_past (bool | Unset):
+        currency (str | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -186,6 +194,7 @@ def sync(
         from_=from_,
         to=to,
         with_past=with_past,
+        currency=currency,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     ).parsed
@@ -197,6 +206,7 @@ async def asyncio_detailed(
     from_: datetime.date | Unset = UNSET,
     to: datetime.date | Unset = UNSET,
     with_past: bool | Unset = UNSET,
+    currency: str | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> Response[ErrorResponse | OccurrencesResponseEnvelope]:
@@ -210,6 +220,7 @@ async def asyncio_detailed(
         from_ (datetime.date | Unset):
         to (datetime.date | Unset):
         with_past (bool | Unset):
+        currency (str | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -225,6 +236,7 @@ async def asyncio_detailed(
         from_=from_,
         to=to,
         with_past=with_past,
+        currency=currency,
         x_space_id=x_space_id,
         x_display_currency=x_display_currency,
     )
@@ -240,6 +252,7 @@ async def asyncio(
     from_: datetime.date | Unset = UNSET,
     to: datetime.date | Unset = UNSET,
     with_past: bool | Unset = UNSET,
+    currency: str | Unset = UNSET,
     x_space_id: str | Unset = UNSET,
     x_display_currency: str | Unset = UNSET,
 ) -> ErrorResponse | OccurrencesResponseEnvelope | None:
@@ -253,6 +266,7 @@ async def asyncio(
         from_ (datetime.date | Unset):
         to (datetime.date | Unset):
         with_past (bool | Unset):
+        currency (str | Unset):
         x_space_id (str | Unset):
         x_display_currency (str | Unset):  Example: EUR.
 
@@ -270,6 +284,7 @@ async def asyncio(
             from_=from_,
             to=to,
             with_past=with_past,
+            currency=currency,
             x_space_id=x_space_id,
             x_display_currency=x_display_currency,
         )

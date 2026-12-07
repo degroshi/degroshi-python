@@ -63,6 +63,8 @@ class BudgetResponse:
             included (0.0–1.0, like progress, rounded to 4 places); null outside a running period.
         missing_rates (list[str] | None | Unset): `missing_rates` lists spending currencies without an exchange rate
             into the budget currency; that spending is excluded from total_spent.
+        percent (int | None | Unset): How much of total_budget was spent, as a whole percent rounded half up: 60 for 7
+            200 of 12 000, over 100 past it, 0 without a total.
         phase (BudgetResponsePhaseType0 | None | Unset): Where today (the user's zone) is against [period_start,
             period_end]: a period asked for with as_of in the past has ended.
         total_limit (None | Decimal | Unset): The budget's one amount for all spending (null: the budget is the sum of its
@@ -96,6 +98,7 @@ class BudgetResponse:
     end_date: datetime.datetime | None | Unset = UNSET
     even_pace: float | None | Unset = UNSET
     missing_rates: list[str] | None | Unset = UNSET
+    percent: int | None | Unset = UNSET
     phase: BudgetResponsePhaseType0 | None | Unset = UNSET
     total_limit: None | Decimal | Unset = UNSET
     version: int | None | Unset = UNSET
@@ -199,6 +202,12 @@ class BudgetResponse:
         else:
             missing_rates = self.missing_rates
 
+        percent: int | None | Unset
+        if isinstance(self.percent, Unset):
+            percent = UNSET
+        else:
+            percent = self.percent
+
         phase: None | str | Unset
         if isinstance(self.phase, Unset):
             phase = UNSET
@@ -258,6 +267,8 @@ class BudgetResponse:
             field_dict["even_pace"] = even_pace
         if missing_rates is not UNSET:
             field_dict["missing_rates"] = missing_rates
+        if percent is not UNSET:
+            field_dict["percent"] = percent
         if phase is not UNSET:
             field_dict["phase"] = phase
         if total_limit is not UNSET:
@@ -413,6 +424,15 @@ class BudgetResponse:
 
         missing_rates = _parse_missing_rates(d.pop("missing_rates", UNSET))
 
+        def _parse_percent(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        percent = _parse_percent(d.pop("percent", UNSET))
+
         def _parse_phase(data: object) -> BudgetResponsePhaseType0 | None | Unset:
             if data is None:
                 return data
@@ -473,6 +493,7 @@ class BudgetResponse:
             end_date=end_date,
             even_pace=even_pace,
             missing_rates=missing_rates,
+            percent=percent,
             phase=phase,
             total_limit=total_limit,
             version=version,

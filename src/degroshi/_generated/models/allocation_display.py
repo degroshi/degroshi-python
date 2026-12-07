@@ -28,6 +28,10 @@ class AllocationDisplay:
         spent (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         daily_allowance (None | Decimal | Unset): The allocation's daily_allowance worked out from these figures, at the
             display currency's places.
+        left (None | Decimal | Unset): The allocation's left worked out from these figures, at the display currency's
+            places.
+        over (None | Decimal | Unset): The allocation's over worked out from these figures, at the display currency's
+            places.
     """
 
     amount: Decimal
@@ -35,6 +39,8 @@ class AllocationDisplay:
     remaining: Decimal
     spent: Decimal
     daily_allowance: None | Decimal | Unset = UNSET
+    left: None | Decimal | Unset = UNSET
+    over: None | Decimal | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +58,18 @@ class AllocationDisplay:
         else:
             daily_allowance = decimal_out(self.daily_allowance)
 
+        left: None | Decimal | Unset
+        if isinstance(self.left, Unset):
+            left = UNSET
+        else:
+            left = decimal_out(self.left)
+
+        over: None | Decimal | Unset
+        if isinstance(self.over, Unset):
+            over = UNSET
+        else:
+            over = decimal_out(self.over)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -64,6 +82,10 @@ class AllocationDisplay:
         )
         if daily_allowance is not UNSET:
             field_dict["daily_allowance"] = daily_allowance
+        if left is not UNSET:
+            field_dict["left"] = left
+        if over is not UNSET:
+            field_dict["over"] = over
 
         return field_dict
 
@@ -87,12 +109,32 @@ class AllocationDisplay:
 
         daily_allowance = decimal_in(_parse_daily_allowance(d.pop("daily_allowance", UNSET)))
 
+        def _parse_left(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        left = decimal_in(_parse_left(d.pop("left", UNSET)))
+
+        def _parse_over(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        over = decimal_in(_parse_over(d.pop("over", UNSET)))
+
         allocation_display = cls(
             amount=amount,
             currency=currency,
             remaining=remaining,
             spent=spent,
             daily_allowance=daily_allowance,
+            left=left,
+            over=over,
         )
 
         allocation_display.additional_properties = d
