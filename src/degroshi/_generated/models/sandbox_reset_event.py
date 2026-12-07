@@ -30,8 +30,9 @@ class SandboxResetEvent:
         data (SandboxResetEventData):
         id (UUID):
         object_ (Literal['event']):
-        source (str): Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test.
-            Every write of a request authenticated by an API key is api.
+        source (str): Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget
+            or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected
+            over MCP is ai_client, also when the person approves it later.
         space_id (None | UUID): Null for a test event.
         test (bool): True for a test event sent from the endpoint's page.
         type_ (Literal['sandbox.reset']):

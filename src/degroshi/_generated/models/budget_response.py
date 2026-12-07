@@ -13,6 +13,8 @@ from ..types import UNSET, Unset
 
 from ..models.budget_period import BudgetPeriod
 from ..models.budget_period import check_budget_period
+from ..models.budget_response_health_type_0 import BudgetResponseHealthType0
+from ..models.budget_response_health_type_0 import check_budget_response_health_type_0
 from ..models.budget_response_phase_type_0 import BudgetResponsePhaseType0
 from ..models.budget_response_phase_type_0 import check_budget_response_phase_type_0
 from ..types import UNSET, Unset
@@ -61,8 +63,14 @@ class BudgetResponse:
         end_date (datetime.datetime | None | Unset):
         even_pace (float | None | Unset): Where an even pace stands today: the share of the period passed, today
             included (0.0–1.0, like progress, rounded to 4 places); null outside a running period.
+        health (BudgetResponseHealthType0 | None | Unset): Where total_spent stands against total_budget: almost from 80
+            % (the budget alert's threshold), over past the total; with no total any spending is over it.
+        left (None | Decimal | Unset): What is still under total_budget: 0 or more, at the currency's places; 0 while over
+            isn't.
         missing_rates (list[str] | None | Unset): `missing_rates` lists spending currencies without an exchange rate
             into the budget currency; that spending is excluded from total_spent.
+        over (None | Decimal | Unset): How far total_spent went past total_budget: 0 or more, at the currency's places; 0
+            while left isn't.
         percent (int | None | Unset): How much of total_budget was spent, as a whole percent rounded half up: 60 for 7
             200 of 12 000, over 100 past it, 0 without a total.
         phase (BudgetResponsePhaseType0 | None | Unset): Where today (the user's zone) is against [period_start,
@@ -97,7 +105,10 @@ class BudgetResponse:
     display: BudgetDisplay | None | Unset = UNSET
     end_date: datetime.datetime | None | Unset = UNSET
     even_pace: float | None | Unset = UNSET
+    health: BudgetResponseHealthType0 | None | Unset = UNSET
+    left: None | Decimal | Unset = UNSET
     missing_rates: list[str] | None | Unset = UNSET
+    over: None | Decimal | Unset = UNSET
     percent: int | None | Unset = UNSET
     phase: BudgetResponsePhaseType0 | None | Unset = UNSET
     total_limit: None | Decimal | Unset = UNSET
@@ -193,6 +204,20 @@ class BudgetResponse:
         else:
             even_pace = self.even_pace
 
+        health: None | str | Unset
+        if isinstance(self.health, Unset):
+            health = UNSET
+        elif isinstance(self.health, str):
+            health = self.health
+        else:
+            health = self.health
+
+        left: None | Decimal | Unset
+        if isinstance(self.left, Unset):
+            left = UNSET
+        else:
+            left = decimal_out(self.left)
+
         missing_rates: list[str] | None | Unset
         if isinstance(self.missing_rates, Unset):
             missing_rates = UNSET
@@ -201,6 +226,12 @@ class BudgetResponse:
 
         else:
             missing_rates = self.missing_rates
+
+        over: None | Decimal | Unset
+        if isinstance(self.over, Unset):
+            over = UNSET
+        else:
+            over = decimal_out(self.over)
 
         percent: int | None | Unset
         if isinstance(self.percent, Unset):
@@ -265,8 +296,14 @@ class BudgetResponse:
             field_dict["end_date"] = end_date
         if even_pace is not UNSET:
             field_dict["even_pace"] = even_pace
+        if health is not UNSET:
+            field_dict["health"] = health
+        if left is not UNSET:
+            field_dict["left"] = left
         if missing_rates is not UNSET:
             field_dict["missing_rates"] = missing_rates
+        if over is not UNSET:
+            field_dict["over"] = over
         if percent is not UNSET:
             field_dict["percent"] = percent
         if phase is not UNSET:
@@ -407,6 +444,32 @@ class BudgetResponse:
 
         even_pace = _parse_even_pace(d.pop("even_pace", UNSET))
 
+        def _parse_health(data: object) -> BudgetResponseHealthType0 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                health_type_0 = check_budget_response_health_type_0(data)
+
+                return health_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(BudgetResponseHealthType0 | None | Unset, data)
+
+        health = _parse_health(d.pop("health", UNSET))
+
+        def _parse_left(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        left = decimal_in(_parse_left(d.pop("left", UNSET)))
+
         def _parse_missing_rates(data: object) -> list[str] | None | Unset:
             if data is None:
                 return data
@@ -423,6 +486,15 @@ class BudgetResponse:
             return cast(list[str] | None | Unset, data)
 
         missing_rates = _parse_missing_rates(d.pop("missing_rates", UNSET))
+
+        def _parse_over(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        over = decimal_in(_parse_over(d.pop("over", UNSET)))
 
         def _parse_percent(data: object) -> int | None | Unset:
             if data is None:
@@ -492,7 +564,10 @@ class BudgetResponse:
             display=display,
             end_date=end_date,
             even_pace=even_pace,
+            health=health,
+            left=left,
             missing_rates=missing_rates,
+            over=over,
             percent=percent,
             phase=phase,
             total_limit=total_limit,

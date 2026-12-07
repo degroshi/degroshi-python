@@ -28,6 +28,8 @@ class BudgetDisplay:
         total_spent (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         daily_allowance (None | Decimal | Unset): The budget's daily_allowance worked out from these totals, at the display
             currency's places.
+        left (None | Decimal | Unset): The budget's left worked out from these totals, at the display currency's places.
+        over (None | Decimal | Unset): The budget's over worked out from these totals, at the display currency's places.
     """
 
     currency: str
@@ -35,6 +37,8 @@ class BudgetDisplay:
     total_budget: Decimal
     total_spent: Decimal
     daily_allowance: None | Decimal | Unset = UNSET
+    left: None | Decimal | Unset = UNSET
+    over: None | Decimal | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +56,18 @@ class BudgetDisplay:
         else:
             daily_allowance = decimal_out(self.daily_allowance)
 
+        left: None | Decimal | Unset
+        if isinstance(self.left, Unset):
+            left = UNSET
+        else:
+            left = decimal_out(self.left)
+
+        over: None | Decimal | Unset
+        if isinstance(self.over, Unset):
+            over = UNSET
+        else:
+            over = decimal_out(self.over)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -64,6 +80,10 @@ class BudgetDisplay:
         )
         if daily_allowance is not UNSET:
             field_dict["daily_allowance"] = daily_allowance
+        if left is not UNSET:
+            field_dict["left"] = left
+        if over is not UNSET:
+            field_dict["over"] = over
 
         return field_dict
 
@@ -87,12 +107,32 @@ class BudgetDisplay:
 
         daily_allowance = decimal_in(_parse_daily_allowance(d.pop("daily_allowance", UNSET)))
 
+        def _parse_left(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        left = decimal_in(_parse_left(d.pop("left", UNSET)))
+
+        def _parse_over(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        over = decimal_in(_parse_over(d.pop("over", UNSET)))
+
         budget_display = cls(
             currency=currency,
             remaining=remaining,
             total_budget=total_budget,
             total_spent=total_spent,
             daily_allowance=daily_allowance,
+            left=left,
+            over=over,
         )
 
         budget_display.additional_properties = d
