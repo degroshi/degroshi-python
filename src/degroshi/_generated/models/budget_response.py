@@ -13,6 +13,8 @@ from ..types import UNSET, Unset
 
 from ..models.budget_period import BudgetPeriod
 from ..models.budget_period import check_budget_period
+from ..models.budget_response_phase_type_0 import BudgetResponsePhaseType0
+from ..models.budget_response_phase_type_0 import check_budget_response_phase_type_0
 from ..types import UNSET, Unset
 from typing import cast
 import datetime
@@ -46,12 +48,23 @@ class BudgetResponse:
         total_budget (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         total_spent (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         alerts_muted (bool | None | Unset): Whether you muted this budget's alerts.
+        daily_allowance (None | Decimal | Unset): What can still go out each day left in the period, today included, without
+            breaking total_budget: what is left over days_left, at the currency's places (2, or 8 for BTC and ETH). 0 once
+            the budget is spent or the period has ended; display.daily_allowance is the same in the display currency.
+        day (int | None | Unset): How many of the period's days have started, today included (0 before it starts, days
+            after it ends).
+        days (int | None | Unset):
+        days_left (int | None | Unset): The days still to come, today included; 0 once the period has ended.
         display (BudgetDisplay | None | Unset): The totals in the display currency the device sent (X-Display-Currency),
             converted at today's rate; null when that is the budget currency, none was sent or there is no rate. Clients
             show it first and the budget's own figures as the second line.
         end_date (datetime.datetime | None | Unset):
+        even_pace (float | None | Unset): Where an even pace stands today: the share of the period passed, today
+            included (0.0–1.0, like progress, rounded to 4 places); null outside a running period.
         missing_rates (list[str] | None | Unset): `missing_rates` lists spending currencies without an exchange rate
             into the budget currency; that spending is excluded from total_spent.
+        phase (BudgetResponsePhaseType0 | None | Unset): Where today (the user's zone) is against [period_start,
+            period_end]: a period asked for with as_of in the past has ended.
         total_limit (None | Decimal | Unset): The budget's one amount for all spending (null: the budget is the sum of its
             allocations). When set, total_budget is this amount and total_spent every expense of the space in the period,
             net of refunds; the allocations are inner limits.
@@ -75,9 +88,15 @@ class BudgetResponse:
     total_budget: Decimal
     total_spent: Decimal
     alerts_muted: bool | None | Unset = UNSET
+    daily_allowance: None | Decimal | Unset = UNSET
+    day: int | None | Unset = UNSET
+    days: int | None | Unset = UNSET
+    days_left: int | None | Unset = UNSET
     display: BudgetDisplay | None | Unset = UNSET
     end_date: datetime.datetime | None | Unset = UNSET
+    even_pace: float | None | Unset = UNSET
     missing_rates: list[str] | None | Unset = UNSET
+    phase: BudgetResponsePhaseType0 | None | Unset = UNSET
     total_limit: None | Decimal | Unset = UNSET
     version: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -125,6 +144,30 @@ class BudgetResponse:
         else:
             alerts_muted = self.alerts_muted
 
+        daily_allowance: None | Decimal | Unset
+        if isinstance(self.daily_allowance, Unset):
+            daily_allowance = UNSET
+        else:
+            daily_allowance = decimal_out(self.daily_allowance)
+
+        day: int | None | Unset
+        if isinstance(self.day, Unset):
+            day = UNSET
+        else:
+            day = self.day
+
+        days: int | None | Unset
+        if isinstance(self.days, Unset):
+            days = UNSET
+        else:
+            days = self.days
+
+        days_left: int | None | Unset
+        if isinstance(self.days_left, Unset):
+            days_left = UNSET
+        else:
+            days_left = self.days_left
+
         display: dict[str, Any] | None | Unset
         if isinstance(self.display, Unset):
             display = UNSET
@@ -141,6 +184,12 @@ class BudgetResponse:
         else:
             end_date = self.end_date
 
+        even_pace: float | None | Unset
+        if isinstance(self.even_pace, Unset):
+            even_pace = UNSET
+        else:
+            even_pace = self.even_pace
+
         missing_rates: list[str] | None | Unset
         if isinstance(self.missing_rates, Unset):
             missing_rates = UNSET
@@ -149,6 +198,14 @@ class BudgetResponse:
 
         else:
             missing_rates = self.missing_rates
+
+        phase: None | str | Unset
+        if isinstance(self.phase, Unset):
+            phase = UNSET
+        elif isinstance(self.phase, str):
+            phase = self.phase
+        else:
+            phase = self.phase
 
         total_limit: None | Decimal | Unset
         if isinstance(self.total_limit, Unset):
@@ -185,12 +242,24 @@ class BudgetResponse:
         )
         if alerts_muted is not UNSET:
             field_dict["alerts_muted"] = alerts_muted
+        if daily_allowance is not UNSET:
+            field_dict["daily_allowance"] = daily_allowance
+        if day is not UNSET:
+            field_dict["day"] = day
+        if days is not UNSET:
+            field_dict["days"] = days
+        if days_left is not UNSET:
+            field_dict["days_left"] = days_left
         if display is not UNSET:
             field_dict["display"] = display
         if end_date is not UNSET:
             field_dict["end_date"] = end_date
+        if even_pace is not UNSET:
+            field_dict["even_pace"] = even_pace
         if missing_rates is not UNSET:
             field_dict["missing_rates"] = missing_rates
+        if phase is not UNSET:
+            field_dict["phase"] = phase
         if total_limit is not UNSET:
             field_dict["total_limit"] = total_limit
         if version is not UNSET:
@@ -248,6 +317,42 @@ class BudgetResponse:
 
         alerts_muted = _parse_alerts_muted(d.pop("alerts_muted", UNSET))
 
+        def _parse_daily_allowance(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        daily_allowance = decimal_in(_parse_daily_allowance(d.pop("daily_allowance", UNSET)))
+
+        def _parse_day(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        day = _parse_day(d.pop("day", UNSET))
+
+        def _parse_days(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        days = _parse_days(d.pop("days", UNSET))
+
+        def _parse_days_left(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        days_left = _parse_days_left(d.pop("days_left", UNSET))
+
         def _parse_display(data: object) -> BudgetDisplay | None | Unset:
             if data is None:
                 return data
@@ -282,6 +387,15 @@ class BudgetResponse:
 
         end_date = _parse_end_date(d.pop("end_date", UNSET))
 
+        def _parse_even_pace(data: object) -> float | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(float | None | Unset, data)
+
+        even_pace = _parse_even_pace(d.pop("even_pace", UNSET))
+
         def _parse_missing_rates(data: object) -> list[str] | None | Unset:
             if data is None:
                 return data
@@ -298,6 +412,23 @@ class BudgetResponse:
             return cast(list[str] | None | Unset, data)
 
         missing_rates = _parse_missing_rates(d.pop("missing_rates", UNSET))
+
+        def _parse_phase(data: object) -> BudgetResponsePhaseType0 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                phase_type_0 = check_budget_response_phase_type_0(data)
+
+                return phase_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(BudgetResponsePhaseType0 | None | Unset, data)
+
+        phase = _parse_phase(d.pop("phase", UNSET))
 
         def _parse_total_limit(data: object) -> None | str | Unset:
             if data is None:
@@ -334,9 +465,15 @@ class BudgetResponse:
             total_budget=total_budget,
             total_spent=total_spent,
             alerts_muted=alerts_muted,
+            daily_allowance=daily_allowance,
+            day=day,
+            days=days,
+            days_left=days_left,
             display=display,
             end_date=end_date,
+            even_pace=even_pace,
             missing_rates=missing_rates,
+            phase=phase,
             total_limit=total_limit,
             version=version,
         )

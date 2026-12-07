@@ -11,6 +11,9 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
+from ..types import UNSET, Unset
+from typing import cast
+
 
 T = TypeVar("T", bound="AllocationDisplay")
 
@@ -23,12 +26,15 @@ class AllocationDisplay:
         currency (str):
         remaining (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         spent (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        daily_allowance (None | Decimal | Unset): The allocation's daily_allowance worked out from these figures, at the
+            display currency's places.
     """
 
     amount: Decimal
     currency: str
     remaining: Decimal
     spent: Decimal
+    daily_allowance: None | Decimal | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -40,6 +46,12 @@ class AllocationDisplay:
 
         spent = decimal_out(self.spent)
 
+        daily_allowance: None | Decimal | Unset
+        if isinstance(self.daily_allowance, Unset):
+            daily_allowance = UNSET
+        else:
+            daily_allowance = decimal_out(self.daily_allowance)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -50,6 +62,8 @@ class AllocationDisplay:
                 "spent": spent,
             }
         )
+        if daily_allowance is not UNSET:
+            field_dict["daily_allowance"] = daily_allowance
 
         return field_dict
 
@@ -64,11 +78,21 @@ class AllocationDisplay:
 
         spent = decimal_in(d.pop("spent"))
 
+        def _parse_daily_allowance(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        daily_allowance = decimal_in(_parse_daily_allowance(d.pop("daily_allowance", UNSET)))
+
         allocation_display = cls(
             amount=amount,
             currency=currency,
             remaining=remaining,
             spent=spent,
+            daily_allowance=daily_allowance,
         )
 
         allocation_display.additional_properties = d

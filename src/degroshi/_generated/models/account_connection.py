@@ -25,7 +25,7 @@ class AccountConnection:
     """
     Attributes:
         kind (AccountConnectionKind):
-        provider (str): The source: monobank, saltedge, zerion, ccxt:binance, …
+        provider (str): The source: monobank, zerion, ccxt:binance, …
         health (AccountConnectionHealthType0 | None | Unset): Health of a Monobank-synced account: ok, stale (the bank
             has not answered for it for more than 24 hours while the connection is active) or reconnect_required (confirm a
             new request in the Monobank app). Omitted for other connections.

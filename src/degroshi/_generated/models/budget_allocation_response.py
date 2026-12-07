@@ -34,6 +34,9 @@ class BudgetAllocationResponse:
         progress (float):
         remaining (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
         spent (Decimal): Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+        daily_allowance (None | Decimal | Unset): What can still go out on this limit each day left in the period, today
+            included, without breaking it: what is left over the budget's days_left, at the currency's places (2, or 8 for
+            BTC and ETH). 0 once it is spent or the period has ended.
         display (AllocationDisplay | None | Unset): The allocation in the display currency the device sent (X-Display-
             Currency), converted at today's rate; null when that is the budget currency, none was sent or there is no rate.
         missing_rates (list[str] | None | Unset): `missing_rates` lists spending currencies without an exchange rate
@@ -53,6 +56,7 @@ class BudgetAllocationResponse:
     progress: float
     remaining: Decimal
     spent: Decimal
+    daily_allowance: None | Decimal | Unset = UNSET
     display: AllocationDisplay | None | Unset = UNSET
     missing_rates: list[str] | None | Unset = UNSET
     parent_allocation_id: None | str | Unset = UNSET
@@ -77,6 +81,12 @@ class BudgetAllocationResponse:
         remaining = decimal_out(self.remaining)
 
         spent = decimal_out(self.spent)
+
+        daily_allowance: None | Decimal | Unset
+        if isinstance(self.daily_allowance, Unset):
+            daily_allowance = UNSET
+        else:
+            daily_allowance = decimal_out(self.daily_allowance)
 
         display: dict[str, Any] | None | Unset
         if isinstance(self.display, Unset):
@@ -121,6 +131,8 @@ class BudgetAllocationResponse:
                 "spent": spent,
             }
         )
+        if daily_allowance is not UNSET:
+            field_dict["daily_allowance"] = daily_allowance
         if display is not UNSET:
             field_dict["display"] = display
         if missing_rates is not UNSET:
@@ -152,6 +164,15 @@ class BudgetAllocationResponse:
         remaining = decimal_in(d.pop("remaining"))
 
         spent = decimal_in(d.pop("spent"))
+
+        def _parse_daily_allowance(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        daily_allowance = decimal_in(_parse_daily_allowance(d.pop("daily_allowance", UNSET)))
 
         def _parse_display(data: object) -> AllocationDisplay | None | Unset:
             if data is None:
@@ -214,6 +235,7 @@ class BudgetAllocationResponse:
             progress=progress,
             remaining=remaining,
             spent=spent,
+            daily_allowance=daily_allowance,
             display=display,
             missing_rates=missing_rates,
             parent_allocation_id=parent_allocation_id,
