@@ -1,9 +1,10 @@
 from typing import Literal
 
-EndpointResponseDisabledReasonType0 = Literal["failing", "owner_left"]
+EndpointResponseDisabledReasonType0 = Literal["failing", "grant_revoked", "owner_left"]
 
 ENDPOINT_RESPONSE_DISABLED_REASON_TYPE_0_VALUES: set[EndpointResponseDisabledReasonType0] = {
     "failing",
+    "grant_revoked",
     "owner_left",
 }
 

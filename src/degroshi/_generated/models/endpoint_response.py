@@ -18,6 +18,7 @@ import datetime
 
 if TYPE_CHECKING:
     from ..models.delivery_summary import DeliverySummary
+    from ..models.endpoint_app import EndpointApp
     from ..models.endpoint_health import EndpointHealth
     from ..models.secret_leak import SecretLeak
 
@@ -37,8 +38,10 @@ class EndpointResponse:
         state (EndpointResponseState):
         updated_at (datetime.datetime):
         url (str):
+        app (EndpointApp | None | Unset): The OAuth app that made the endpoint; absent for the person's own.
         disabled_reason (EndpointResponseDisabledReasonType0 | None | Unset): `disabled_reason` says why a disabled
-            endpoint stopped: failing (no 2xx for 3 days) or owner_left (no space left).
+            endpoint stopped: failing (no 2xx for 3 days), owner_left (no space left), or grant_revoked (an app's endpoint
+            whose access the person revoked, moved to another space or narrowed).
         events (list[str] | None | Unset):
         failing_since (datetime.datetime | None | Unset): When the run of failures began; absent while healthy.
         last_delivery (DeliverySummary | None | Unset):
@@ -58,6 +61,7 @@ class EndpointResponse:
     state: EndpointResponseState
     updated_at: datetime.datetime
     url: str
+    app: EndpointApp | None | Unset = UNSET
     disabled_reason: EndpointResponseDisabledReasonType0 | None | Unset = UNSET
     events: list[str] | None | Unset = UNSET
     failing_since: datetime.datetime | None | Unset = UNSET
@@ -70,6 +74,7 @@ class EndpointResponse:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.delivery_summary import DeliverySummary  # noqa: PLC0415
+        from ..models.endpoint_app import EndpointApp  # noqa: PLC0415
         from ..models.endpoint_health import EndpointHealth  # noqa: PLC0415
         from ..models.secret_leak import SecretLeak  # noqa: PLC0415
 
@@ -88,6 +93,14 @@ class EndpointResponse:
         updated_at = self.updated_at.isoformat()
 
         url = self.url
+
+        app: dict[str, Any] | None | Unset
+        if isinstance(self.app, Unset):
+            app = UNSET
+        elif isinstance(self.app, EndpointApp):
+            app = self.app.to_dict()
+        else:
+            app = self.app
 
         disabled_reason: None | str | Unset
         if isinstance(self.disabled_reason, Unset):
@@ -169,6 +182,8 @@ class EndpointResponse:
                 "url": url,
             }
         )
+        if app is not UNSET:
+            field_dict["app"] = app
         if disabled_reason is not UNSET:
             field_dict["disabled_reason"] = disabled_reason
         if events is not UNSET:
@@ -191,6 +206,7 @@ class EndpointResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.delivery_summary import DeliverySummary  # noqa: PLC0415
+        from ..models.endpoint_app import EndpointApp  # noqa: PLC0415
         from ..models.endpoint_health import EndpointHealth  # noqa: PLC0415
         from ..models.secret_leak import SecretLeak  # noqa: PLC0415
 
@@ -210,6 +226,23 @@ class EndpointResponse:
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
         url = d.pop("url")
+
+        def _parse_app(data: object) -> EndpointApp | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                app_type_0 = EndpointApp.from_dict(data)
+
+                return app_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(EndpointApp | None | Unset, data)
+
+        app = _parse_app(d.pop("app", UNSET))
 
         def _parse_disabled_reason(data: object) -> EndpointResponseDisabledReasonType0 | None | Unset:
             if data is None:
@@ -356,6 +389,7 @@ class EndpointResponse:
             state=state,
             updated_at=updated_at,
             url=url,
+            app=app,
             disabled_reason=disabled_reason,
             events=events,
             failing_since=failing_since,

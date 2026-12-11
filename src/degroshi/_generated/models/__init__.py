@@ -110,6 +110,7 @@ from .delivery_request_headers_type_0 import DeliveryRequestHeadersType0
 from .delivery_summary import DeliverySummary
 from .delivery_summary_envelope import DeliverySummaryEnvelope
 from .delivery_summary_status import DeliverySummaryStatus
+from .endpoint_app import EndpointApp
 from .endpoint_health import EndpointHealth
 from .endpoint_response import EndpointResponse
 from .endpoint_response_disabled_reason_type_0 import EndpointResponseDisabledReasonType0
@@ -412,6 +413,7 @@ __all__ = (
     "DeliverySummary",
     "DeliverySummaryEnvelope",
     "DeliverySummaryStatus",
+    "EndpointApp",
     "EndpointHealth",
     "EndpointResponse",
     "EndpointResponseDisabledReasonType0",
