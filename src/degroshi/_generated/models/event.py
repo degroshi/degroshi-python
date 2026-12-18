@@ -30,7 +30,9 @@ class Event:
         space_id (str):
         test (bool):
         type_ (str):
-        data (EventDataType0 | None | Unset):
+        data (EventDataType0 | None | Unset): The event's object (and previous_attributes on an update). An OAuth app
+            reads it without another person's created_by, spent_by and their names, its splits' too; the person who
+            connected it keeps their own.
         source (None | str | Unset):
     """
 

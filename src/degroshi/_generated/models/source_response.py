@@ -26,26 +26,27 @@ class SourceResponse:
     Attributes:
         account_count (int):
         created_at (datetime.datetime):
-        created_by (str):
         id (str):
         is_read_only (bool):
         kind (SourcesKind):
         name (str):
         status (Status):
         updated_at (datetime.datetime):
+        created_by (None | str | Unset): The member who created the source. Null for an OAuth app when it's another
+            member's source.
         last_push_at (datetime.datetime | None | Unset): When the source last pushed transactions or balances; absent
             before the first push.
     """
 
     account_count: int
     created_at: datetime.datetime
-    created_by: str
     id: str
     is_read_only: bool
     kind: SourcesKind
     name: str
     status: Status
     updated_at: datetime.datetime
+    created_by: None | str | Unset = UNSET
     last_push_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -53,8 +54,6 @@ class SourceResponse:
         account_count = self.account_count
 
         created_at = self.created_at.isoformat()
-
-        created_by = self.created_by
 
         id = self.id
 
@@ -67,6 +66,12 @@ class SourceResponse:
         status: str = self.status
 
         updated_at = self.updated_at.isoformat()
+
+        created_by: None | str | Unset
+        if isinstance(self.created_by, Unset):
+            created_by = UNSET
+        else:
+            created_by = self.created_by
 
         last_push_at: None | str | Unset
         if isinstance(self.last_push_at, Unset):
@@ -82,7 +87,6 @@ class SourceResponse:
             {
                 "account_count": account_count,
                 "created_at": created_at,
-                "created_by": created_by,
                 "id": id,
                 "is_read_only": is_read_only,
                 "kind": kind,
@@ -91,6 +95,8 @@ class SourceResponse:
                 "updated_at": updated_at,
             }
         )
+        if created_by is not UNSET:
+            field_dict["created_by"] = created_by
         if last_push_at is not UNSET:
             field_dict["last_push_at"] = last_push_at
 
@@ -103,8 +109,6 @@ class SourceResponse:
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
-        created_by = d.pop("created_by")
-
         id = d.pop("id")
 
         is_read_only = d.pop("is_read_only")
@@ -116,6 +120,15 @@ class SourceResponse:
         status = check_status(d.pop("status"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        def _parse_created_by(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        created_by = _parse_created_by(d.pop("created_by", UNSET))
 
         def _parse_last_push_at(data: object) -> datetime.datetime | None | Unset:
             if data is None:
@@ -137,13 +150,13 @@ class SourceResponse:
         source_response = cls(
             account_count=account_count,
             created_at=created_at,
-            created_by=created_by,
             id=id,
             is_read_only=is_read_only,
             kind=kind,
             name=name,
             status=status,
             updated_at=updated_at,
+            created_by=created_by,
             last_push_at=last_push_at,
         )
 

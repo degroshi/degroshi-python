@@ -55,7 +55,6 @@ class AccountResponse:
         space_id (str):
         type_ (AccountType):
         updated_at (datetime.datetime):
-        user_id (str):
         annual_rate (None | Decimal | Unset): The interest rate in percent a year (14.5 = 14.5% a year), at most 2 decimals,
             0–100: a deposit's or savings account's, a credit card's after its grace period, a credit line's, loan's or
             mortgage's.
@@ -124,12 +123,13 @@ class AccountResponse:
         share_percent (None | Decimal | Unset): Share_amount as a percent of current_balance, whole, rounded once; sent with
             share_amount while the balance is above zero. Both are in the account's own currency.
         shared_with (list[SharedWith] | None | Unset): `shared_with` lists the people an account of this space is shared
-            with.
+            with. Never sent to an OAuth app.
         source (AccountSource | None | Unset): Set for an account a custom source pushes through the API; absent for
             others.
         term_end_date (datetime.date | None | Unset): The day the deposit, loan or credit line ends. Kept as entered: it
             isn't derived from term_months.
         term_months (int | None | Unset): The term in months (1–600).
+        user_id (None | str | Unset): The account's owner. Null for an OAuth app when it's another person's account.
         version (int | None | Unset): The account row version (also the ETag): send it as If-Match on PATCH / DELETE to
             detect concurrent edits (412).
     """
@@ -150,7 +150,6 @@ class AccountResponse:
     space_id: str
     type_: AccountType
     updated_at: datetime.datetime
-    user_id: str
     annual_rate: None | Decimal | Unset = UNSET
     archived_at: datetime.datetime | None | Unset = UNSET
     available_balance: None | Decimal | Unset = UNSET
@@ -189,6 +188,7 @@ class AccountResponse:
     source: AccountSource | None | Unset = UNSET
     term_end_date: datetime.date | None | Unset = UNSET
     term_months: int | None | Unset = UNSET
+    user_id: None | str | Unset = UNSET
     version: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -233,8 +233,6 @@ class AccountResponse:
         type_: str = self.type_
 
         updated_at = self.updated_at.isoformat()
-
-        user_id = self.user_id
 
         annual_rate: None | Decimal | Unset
         if isinstance(self.annual_rate, Unset):
@@ -492,6 +490,12 @@ class AccountResponse:
         else:
             term_months = self.term_months
 
+        user_id: None | str | Unset
+        if isinstance(self.user_id, Unset):
+            user_id = UNSET
+        else:
+            user_id = self.user_id
+
         version: int | None | Unset
         if isinstance(self.version, Unset):
             version = UNSET
@@ -518,7 +522,6 @@ class AccountResponse:
                 "space_id": space_id,
                 "type": type_,
                 "updated_at": updated_at,
-                "user_id": user_id,
             }
         )
         if annual_rate is not UNSET:
@@ -597,6 +600,8 @@ class AccountResponse:
             field_dict["term_end_date"] = term_end_date
         if term_months is not UNSET:
             field_dict["term_months"] = term_months
+        if user_id is not UNSET:
+            field_dict["user_id"] = user_id
         if version is not UNSET:
             field_dict["version"] = version
 
@@ -645,8 +650,6 @@ class AccountResponse:
         type_ = check_account_type(d.pop("type"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
-
-        user_id = d.pop("user_id")
 
         def _parse_annual_rate(data: object) -> None | str | Unset:
             if data is None:
@@ -1091,6 +1094,15 @@ class AccountResponse:
 
         term_months = _parse_term_months(d.pop("term_months", UNSET))
 
+        def _parse_user_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        user_id = _parse_user_id(d.pop("user_id", UNSET))
+
         def _parse_version(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -1117,7 +1129,6 @@ class AccountResponse:
             space_id=space_id,
             type_=type_,
             updated_at=updated_at,
-            user_id=user_id,
             annual_rate=annual_rate,
             archived_at=archived_at,
             available_balance=available_balance,
@@ -1156,6 +1167,7 @@ class AccountResponse:
             source=source,
             term_end_date=term_end_date,
             term_months=term_months,
+            user_id=user_id,
             version=version,
         )
 

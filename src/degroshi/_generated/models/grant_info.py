@@ -38,7 +38,7 @@ class GrantInfo:
         owner_first_name_genitive (None | str | Unset):
         people (list[GrantPerson] | None | Unset): Everyone with access to the account, for its avatar group: the owner
             first, then every person with an active grant, the requester included, in the order they accepted. Never
-            e-mails; invitations aren't people yet.
+            e-mails; invitations aren't people yet. Empty for an OAuth app.
     """
 
     grant_id: str

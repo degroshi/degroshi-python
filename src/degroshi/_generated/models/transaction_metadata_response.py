@@ -40,7 +40,9 @@ class TransactionMetadataResponse:
         description (None | str | Unset):
         merchant (None | str | Unset):
         notes (None | str | Unset):
-        provider_data (None | TransactionMetadataResponseProviderDataType0 | Unset):
+        provider_data (None | TransactionMetadataResponseProviderDataType0 | Unset): `provider_data` is the bank's or
+            provider's raw payload for the row. Not a stable contract; never sent to an OAuth app, which reads the
+            counterparty from the public fields.
         tax_year (int | None | Unset):
     """
 

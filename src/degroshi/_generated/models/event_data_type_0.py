@@ -14,6 +14,11 @@ T = TypeVar("T", bound="EventDataType0")
 
 @_attrs_define
 class EventDataType0:
+    """The event's object (and previous_attributes on an update). An OAuth app reads it without another person's
+    created_by, spent_by and their names, its splits' too; the person who connected it keeps their own.
+
+    """
+
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

@@ -18,10 +18,13 @@ class EndpointApp:
     Attributes:
         client_id (str):
         name (str):
+        suspended (bool): Suspended: the app is suspended, so the endpoint gets nothing until that's lifted; what falls
+            in between is skipped.
     """
 
     client_id: str
     name: str
+    suspended: bool
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -29,12 +32,15 @@ class EndpointApp:
 
         name = self.name
 
+        suspended = self.suspended
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "client_id": client_id,
                 "name": name,
+                "suspended": suspended,
             }
         )
 
@@ -47,9 +53,12 @@ class EndpointApp:
 
         name = d.pop("name")
 
+        suspended = d.pop("suspended")
+
         endpoint_app = cls(
             client_id=client_id,
             name=name,
+            suspended=suspended,
         )
 
         endpoint_app.additional_properties = d

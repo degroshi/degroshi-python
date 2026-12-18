@@ -104,7 +104,8 @@ class TransactionUpdatedEventDataObject:
             business) subtracts it; never in spending.
         created_by (None | str | Unset): The user id of the space member who added the row: a manual entry, transfer,
             split part, statement import, Suricate action or recurring posting. Omitted for bank, wallet and exchange
-            imports and for rows whose author was never recorded.
+            imports and for rows whose author was never recorded. An OAuth app gets it only when it's the person who
+            connected it.
         created_by_name (None | str | Unset): The author's first name (else the local part of their email), also for
             members who have left the space; omitted with created_by.
         cross_space_transfer_id (None | str | Unset): `cross_space_transfer_id` marks a leg of a cross-space transfer
@@ -160,7 +161,8 @@ class TransactionUpdatedEventDataObject:
             a business operation pays for: the accrual P&L spreads it over these days.
         service_period_to (datetime.date | None | Unset):
         spent_by (None | str | Unset): The user id of the participant whose own spending this row of a pooled shared
-            account is: the share takes it whole from their part. Omitted while the share splits it.
+            account is: the share takes it whole from their part. Omitted while the share splits it. An OAuth app gets it
+            only when it's the person who connected it.
         spent_by_name (None | str | Unset): That participant's first name (as created_by_name); omitted with spent_by.
         splits (list[TransactionResponse] | None | Unset):
         tags (list[TransactionTag] | None | Unset): The transaction's tags, by name; omitted when it has none.

@@ -14,6 +14,11 @@ T = TypeVar("T", bound="TransactionMetadataResponseProviderDataType0")
 
 @_attrs_define
 class TransactionMetadataResponseProviderDataType0:
+    """`provider_data` is the bank's or provider's raw payload for the row. Not a stable contract; never sent to an OAuth
+    app, which reads the counterparty from the public fields.
+
+    """
+
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
